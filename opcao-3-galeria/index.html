@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pano e Papel · Ateliê — Opção 3 · Galeria</title>
+  <meta name="description" content="Pano e Papel: ateliê de peças feitas à mão para festas e celebrações. Toppers, mesa posta, tecidos e decoração personalizados.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&family=Caveat:wght@500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/loja.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="topo-in">
+      <a class="logo" href="#topo" aria-label="Pano e Papel — início">Pano <span>e</span> Papel</a>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="#loja">Loja</a>
+        <a href="#sobre">Ateliê</a>
+        <a href="#processo">Encomendas</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <div class="topo-acoes">
+        <a class="topo-link" href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a>
+        <button class="sacola-btn" type="button" data-abrir-sacola>Sacola <span class="contador" data-contador>0</span></button>
+        <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-titulo" data-revelar>
+        <h1>Feito à mão.<br><span>Feito para festejar.</span></h1>
+        <div class="hero-lado">
+          <p>Peças em papel, tecido, arame e metal, criadas uma a uma no ateliê para deixar cada festa mais pessoal.</p>
+          <a class="btn btn-primario" href="#loja">Comprar agora <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="bento">
+        <a href="#loja" class="tile tile-grande" data-ir-categoria="toppers" style="--tom:#EEECE8" data-revelar>
+          <span class="tile-ilu" data-ilu="topperNome"></span>
+          <span class="tile-rotulo"><span>Toppers</span><small>nomes em arame, fadas e mais</small></span>
+          <span class="tile-seta" aria-hidden="true">→</span>
+        </a>
+        <a href="#loja" class="tile" data-ir-categoria="mesa" style="--tom:#ECEEF1" data-revelar>
+          <span class="tile-ilu" data-ilu="estrela"></span>
+          <span class="tile-rotulo"><span>Mesa posta</span></span>
+          <span class="tile-seta" aria-hidden="true">→</span>
+        </a>
+        <a href="#loja" class="tile" data-ir-categoria="tecido" style="--tom:#F0F1F3" data-revelar>
+          <span class="tile-ilu" data-ilu="peixe"></span>
+          <span class="tile-rotulo"><span>Tecido</span></span>
+          <span class="tile-seta" aria-hidden="true">→</span>
+        </a>
+        <a href="#loja" class="tile tile-largo" data-ir-categoria="decoracao" style="--tom:#F3EFE8" data-revelar>
+          <span class="tile-ilu" data-ilu="flor"></span>
+          <span class="tile-ilu" data-ilu="coroa"></span>
+          <span class="tile-rotulo"><span>Decoração</span><small>flores de papel, coroas e metal repuxado</small></span>
+          <span class="tile-seta" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- VALORES -->
+    <section class="valores" aria-label="Diferenciais">
+      <p><span>01</span>Feito à mão, peça por peça</p>
+      <p><span>02</span>Personalizado com nome e tema</p>
+      <p><span>03</span>Envio para todo o Brasil</p>
+      <p><span>04</span>Embalagem sem plástico</p>
+    </section>
+
+    <!-- LOJA -->
+    <section class="secao loja" id="loja">
+      <header class="loja-topo" data-revelar>
+        <h2>Loja <sup data-grid-total></sup></h2>
+        <div class="loja-ferramentas">
+          <div class="filtros" data-filtros role="group" aria-label="Filtrar por categoria"></div>
+          <label class="ordem">
+            <span class="sr">Ordenar</span>
+            <select data-ordem>
+              <option value="relevancia">Destaques</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+            </select>
+          </label>
+        </div>
+      </header>
+      <div class="grade" data-grid></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="secao sobre" id="sobre">
+      <p class="rotulo" data-revelar>Sobre o ateliê</p>
+      <p class="manifesto" data-revelar>
+        O Pano e Papel transforma
+        <span class="pilula" data-ilu="tag" style="--tom:#F3EFE3"></span> papel,
+        <span class="pilula" data-ilu="peixe" style="--tom:#ECEFF2"></span> tecido e
+        <span class="pilula" data-ilu="topperNome" style="--tom:#ECEBE8"></span> arame
+        em pequenas peças que guardam a memória de uma festa.
+      </p>
+      <div class="sobre-colunas">
+        <div class="sobre-img" data-ilu="medalha" style="--tom:#EFECEA" data-revelar></div>
+        <div class="sobre-itens">
+          <article data-revelar>
+            <h3>Papel</h3>
+            <p>Papéis texturizados e metalizados, recortados e dobrados à mão em toppers, flores, coroas e plaquinhas.</p>
+          </article>
+          <article data-revelar>
+            <h3>Pano</h3>
+            <p>Algodão listrado e tecidos naturais viram saquinhos de lembrancinha que seguem sendo usados depois da festa.</p>
+          </article>
+          <article data-revelar>
+            <h3>Afeto</h3>
+            <p>Cada encomenda é desenhada a partir da história de quem celebra: nomes, idades, temas e cores.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESSO -->
+    <section class="processo" id="processo">
+      <div class="processo-in">
+        <header class="processo-topo" data-revelar>
+          <p class="rotulo">Encomendas personalizadas</p>
+          <h2>Da ideia à mesa em quatro passos</h2>
+          <a class="btn btn-claro" href="#duvidas">Pedir orçamento <span aria-hidden="true">→</span></a>
+        </header>
+        <ol class="passos">
+          <li data-revelar><span>01</span><h3>Briefing</h3><p>Você conta o tema, a data, as cores e quantas pessoas vão celebrar.</p></li>
+          <li data-revelar><span>02</span><h3>Proposta</h3><p>Montamos a seleção de peças com esboço e orçamento em até 2 dias.</p></li>
+          <li data-revelar><span>03</span><h3>Produção</h3><p>Tudo é feito à mão no ateliê, com acompanhamento por fotos.</p></li>
+          <li data-revelar><span>04</span><h3>Entrega</h3><p>Envio para todo o Brasil ou retirada combinada no ateliê.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- DÚVIDAS -->
+    <section class="secao duvidas" id="duvidas">
+      <div class="duvidas-lado" data-revelar>
+        <p class="rotulo">Dúvidas frequentes</p>
+        <h2>Antes de pedir</h2>
+        <p>Não encontrou sua resposta? Fale com a gente pelo <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a> ou WhatsApp.</p>
+      </div>
+      <div class="acordeao" data-revelar>
+        <details open>
+          <summary>Com quanto tempo de antecedência devo encomendar?</summary>
+          <p>Para peças da loja, o prazo de produção aparece em cada produto (de 4 a 10 dias úteis). Para festas completas personalizadas, recomendamos pelo menos 15 dias antes da data.</p>
+        </details>
+        <details>
+          <summary>Como funciona a personalização?</summary>
+          <p>Ao adicionar um produto personalizável, você informa o nome, a idade ou as palavras desejadas. Antes de produzir, confirmamos tudo com você.</p>
+        </details>
+        <details>
+          <summary>Vocês enviam para todo o Brasil?</summary>
+          <p>Sim. As peças são embaladas com papel de seda e caixas firmes. O frete é calculado no checkout.</p>
+        </details>
+        <details>
+          <summary>Quais as formas de pagamento?</summary>
+          <p>Pix, cartão de crédito em até 3x sem juros e boleto.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section class="insta">
+      <div class="insta-grade">
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" style="--tom:#F2ECEA" data-ilu="fadas" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" style="--tom:#ECEEF1" data-ilu="estrela" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-cta">
+          <span>Acompanhe o ateliê</span><strong>@ateliepanoepapel</strong>
+        </a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" style="--tom:#F1EDE5" data-ilu="plaquinhas" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" style="--tom:#EFECEA" data-ilu="medalha" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" style="--tom:#EFEDE6" data-ilu="coroa" aria-label="Post no Instagram"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-in">
+      <div class="rodape-news">
+        <h3>Newsletter</h3>
+        <p>Lançamentos e datas de encomenda, sem excesso.</p>
+        <form class="news" data-news>
+          <label class="sr" for="news-email">Seu e-mail</label>
+          <input id="news-email" type="email" required placeholder="E-mail">
+          <button type="submit">Assinar</button>
+        </form>
+      </div>
+      <div>
+        <h3>Loja</h3>
+        <a href="#loja" data-ir-categoria="toppers">Toppers</a>
+        <a href="#loja" data-ir-categoria="mesa">Mesa posta</a>
+        <a href="#loja" data-ir-categoria="tecido">Tecido</a>
+        <a href="#loja" data-ir-categoria="decoracao">Decoração</a>
+      </div>
+      <div>
+        <h3>Ateliê</h3>
+        <a href="#sobre">Sobre</a>
+        <a href="#processo">Encomendas</a>
+        <a href="#duvidas">Dúvidas</a>
+      </div>
+      <div>
+        <h3>Contato</h3>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a>
+        <a href="#">WhatsApp</a>
+        <a href="#">contato@panoepapel.com.br</a>
+      </div>
+    </div>
+    <p class="marca-gigante" aria-hidden="true">pano e papel</p>
+    <p class="rodape-fim"><span>© <span data-ano></span> Pano e Papel</span><span>Feito à mão no Brasil</span></p>
+  </footer>
+
+  <script src="../shared/produtos.js"></script>
+  <script src="../shared/loja.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

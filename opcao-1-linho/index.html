@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pano e Papel · Ateliê — Opção 1 · Linho</title>
+  <meta name="description" content="Pano e Papel: ateliê de peças feitas à mão para festas e celebrações. Toppers, mesa posta, tecidos e decoração personalizados.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/loja.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="aviso">Frete grátis para Sudeste acima de R$ 300 · Encomendas personalizadas com 15 dias de antecedência</div>
+
+  <header class="topo">
+    <div class="topo-in">
+      <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="#loja">Loja</a>
+        <a href="#sobre">O ateliê</a>
+        <a href="#encomendas">Encomendas</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <a class="logo" href="#topo" aria-label="Pano e Papel — início">
+        <span class="logo-sub">ateliê</span>
+        <span class="logo-nome">pano <em>e</em> papel</span>
+      </a>
+      <div class="topo-acoes">
+        <a class="topo-link" href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a>
+        <button class="sacola-btn" type="button" data-abrir-sacola>
+          Sacola <span class="contador" data-contador>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-texto" data-revelar>
+        <p class="sobretitulo">Ateliê de festas e afetos</p>
+        <h1>Pequenos detalhes <em>feitos à mão</em> para celebrar grandes momentos.</h1>
+        <p class="hero-lead">Toppers, mesa posta, tecidos e lembranças criados um a um, em papel, pano e arame, para festas que ficam na memória.</p>
+        <div class="hero-acoes">
+          <a class="btn btn-primario" href="#loja">Conhecer a loja</a>
+          <a class="btn btn-linha" href="#encomendas">Encomendar uma festa</a>
+        </div>
+      </div>
+      <div class="hero-colagem" data-revelar>
+        <figure class="quadro quadro-a" data-ilu="topperNome"><figcaption>topper em arame</figcaption></figure>
+        <figure class="quadro quadro-b" data-ilu="flor"><figcaption>flores de papel</figcaption></figure>
+        <figure class="quadro quadro-c" data-ilu="estrela"><figcaption>marcadores de lugar</figcaption></figure>
+        <span class="selo-giro" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+            <text><textPath href="#circ">feito à mão · com carinho · pano e papel ·</textPath></text></svg>
+        </span>
+      </div>
+    </section>
+
+    <div class="faixa" aria-hidden="true">
+      <div class="faixa-trilho">
+        <span>papel</span><i>✦</i><span>tecido</span><i>✦</i><span>arame</span><i>✦</i><span>metal</span><i>✦</i><span>afeto</span><i>✦</i>
+        <span>papel</span><i>✦</i><span>tecido</span><i>✦</i><span>arame</span><i>✦</i><span>metal</span><i>✦</i><span>afeto</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- CATEGORIAS -->
+    <section class="secao categorias">
+      <header class="secao-topo" data-revelar>
+        <p class="sobretitulo">Explore</p>
+        <h2>Para cada canto da festa</h2>
+      </header>
+      <div class="cat-grade">
+        <a href="#loja" class="cat" data-ir-categoria="toppers" data-revelar>
+          <span class="cat-arco" data-ilu="fadas"></span><span class="cat-nome">Toppers</span>
+        </a>
+        <a href="#loja" class="cat" data-ir-categoria="mesa" data-revelar>
+          <span class="cat-arco" data-ilu="plaquinhas"></span><span class="cat-nome">Mesa posta</span>
+        </a>
+        <a href="#loja" class="cat" data-ir-categoria="tecido" data-revelar>
+          <span class="cat-arco" data-ilu="peixe"></span><span class="cat-nome">Tecido</span>
+        </a>
+        <a href="#loja" class="cat" data-ir-categoria="decoracao" data-revelar>
+          <span class="cat-arco" data-ilu="coroa"></span><span class="cat-nome">Decoração</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- LOJA -->
+    <section class="secao loja" id="loja">
+      <header class="loja-topo" data-revelar>
+        <div>
+          <p class="sobretitulo">A loja</p>
+          <h2>Peças do ateliê</h2>
+        </div>
+        <div class="loja-ferramentas">
+          <div class="filtros" data-filtros role="group" aria-label="Filtrar por categoria"></div>
+          <span class="loja-total" data-grid-total></span>
+        </div>
+      </header>
+      <div class="grade" data-grid></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="secao sobre" id="sobre">
+      <div class="sobre-imagem" data-revelar>
+        <div class="arco-grande" data-ilu="medalha"></div>
+        <p class="legenda-mao">cada peça passa pelas minhas mãos</p>
+      </div>
+      <div class="sobre-texto" data-revelar>
+        <p class="sobretitulo">O ateliê</p>
+        <h2>Entre retalhos, recortes e fios, nasce uma festa com <em>alma</em>.</h2>
+        <p>O Pano e Papel começou numa mesa de cozinha, com tesoura, cola e a vontade de fazer festas mais bonitas e mais pessoais. Hoje é um pequeno ateliê onde cada topper, cada saquinho e cada flor é desenhado, recortado e montado à mão.</p>
+        <p>Trabalhamos com papéis texturizados, algodão, arame e metal repuxado, e gostamos de pensar cada detalhe junto com quem vai celebrar.</p>
+        <dl class="numeros">
+          <div><dt>+300</dt><dd>festas decoradas</dd></div>
+          <div><dt>100%</dt><dd>feito à mão</dd></div>
+          <div><dt>1 a 1</dt><dd>peças personalizadas</dd></div>
+        </dl>
+        <p class="assinatura">com carinho, <span>Ateliê Pano e Papel</span></p>
+      </div>
+    </section>
+
+    <!-- ENCOMENDAS -->
+    <section class="secao encomendas" id="encomendas">
+      <header class="secao-topo" data-revelar>
+        <p class="sobretitulo">Encomendas</p>
+        <h2>Uma festa pensada do seu jeito</h2>
+        <p class="secao-lead">Além da loja, criamos kits completos sob medida: tema, cores, nomes e cada detalhe da mesa.</p>
+      </header>
+      <ol class="passos">
+        <li data-revelar><span class="passo-num">i.</span><h3>Conte sua ideia</h3><p>Tema, data, número de convidados e as referências que você ama.</p></li>
+        <li data-revelar><span class="passo-num">ii.</span><h3>Proposta</h3><p>Enviamos um esboço com as peças, cores e o orçamento detalhado.</p></li>
+        <li data-revelar><span class="passo-num">iii.</span><h3>Feito à mão</h3><p>Com tudo aprovado, as peças são produzidas uma a uma no ateliê.</p></li>
+        <li data-revelar><span class="passo-num">iv.</span><h3>Entrega</h3><p>Embalado com cuidado e enviado para todo o Brasil, ou retirado no ateliê.</p></li>
+      </ol>
+      <div class="encomendas-cta" data-revelar>
+        <a class="btn btn-primario" href="#contato">Pedir orçamento</a>
+        <span>ou fale pelo <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a></span>
+      </div>
+    </section>
+
+    <!-- DEPOIMENTO -->
+    <section class="depoimento" data-revelar>
+      <blockquote>
+        <p>“As estrelinhas com o nome de cada convidado foram o assunto da festa. Tudo chegou impecável, parecia joia.”</p>
+        <footer>Ana, mãe da Lia · festa de 3 anos</footer>
+      </blockquote>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section class="secao insta">
+      <header class="insta-topo" data-revelar>
+        <h2>No ateliê, agora</h2>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">@ateliepanoepapel →</a>
+      </header>
+      <div class="insta-grade">
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#ECEEF1" data-ilu="estrela" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#F2ECEA" data-ilu="fadas" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#F3EFE3" data-ilu="tag" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#EFECEA" data-ilu="medalha" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#ECEFF2" data-ilu="peixe" aria-label="Post no Instagram"></a>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener" class="insta-item" style="--tom:#F3EEE6" data-ilu="flor" aria-label="Post no Instagram"></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONTATO / RODAPÉ -->
+  <footer class="rodape" id="contato">
+    <div class="rodape-news">
+      <h2>Cartas do ateliê</h2>
+      <p>Novidades, bastidores e coleções sazonais, uma vez por mês.</p>
+      <form class="news" data-news>
+        <label class="sr" for="news-email">Seu e-mail</label>
+        <input id="news-email" type="email" required placeholder="seu@email.com">
+        <button class="btn btn-primario" type="submit">Assinar</button>
+      </form>
+    </div>
+    <div class="rodape-colunas">
+      <div>
+        <p class="logo logo-rodape"><span class="logo-sub">ateliê</span><span class="logo-nome">pano <em>e</em> papel</span></p>
+        <p class="rodape-desc">Peças feitas à mão para festas e celebrações.</p>
+      </div>
+      <div>
+        <h3>Loja</h3>
+        <a href="#loja" data-ir-categoria="toppers">Toppers</a>
+        <a href="#loja" data-ir-categoria="mesa">Mesa posta</a>
+        <a href="#loja" data-ir-categoria="tecido">Tecido</a>
+        <a href="#loja" data-ir-categoria="decoracao">Decoração</a>
+      </div>
+      <div>
+        <h3>Ajuda</h3>
+        <a href="#encomendas">Como encomendar</a>
+        <a href="#">Prazos e envio</a>
+        <a href="#">Trocas</a>
+      </div>
+      <div>
+        <h3>Contato</h3>
+        <a href="https://www.instagram.com/ateliepanoepapel/" target="_blank" rel="noopener">Instagram</a>
+        <a href="#">WhatsApp</a>
+        <a href="#">contato@panoepapel.com.br</a>
+      </div>
+    </div>
+    <p class="rodape-fim">© <span data-ano></span> Pano e Papel · Feito à mão no Brasil</p>
+  </footer>
+
+  <script src="../shared/produtos.js"></script>
+  <script src="../shared/loja.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
