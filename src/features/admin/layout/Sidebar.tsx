@@ -6,8 +6,10 @@ const NAV_ICONS = {
   overview: 'home',
   orders: 'bag',
   products: 'label',
+  categories: 'folder',
   instagram: 'camera',
   messages: 'letter',
+  settings: 'gear',
 } as const satisfies Record<AdminView, IconName>;
 
 interface SidebarProps {
@@ -16,6 +18,7 @@ interface SidebarProps {
   readonly userEmail: string;
   readonly storeUrl: string;
   readonly loginUrl: string;
+  readonly isRemoteMode?: boolean;
   readonly onNavigate: () => void;
   readonly onRestoreRequest: () => void;
   readonly onSignOut: () => void;
@@ -29,6 +32,7 @@ export function Sidebar({
   userEmail,
   storeUrl,
   loginUrl,
+  isRemoteMode = false,
   onNavigate,
   onRestoreRequest,
   onSignOut,
@@ -71,7 +75,7 @@ export function Sidebar({
           <span className="ico">
             <Icon name="undo" />
           </span>
-          Restaurar dados de exemplo
+          {isRemoteMode ? 'Atualizar dados' : 'Restaurar dados de exemplo'}
         </button>
         <div className="usuaria">
           <span className="avatar" aria-hidden="true">

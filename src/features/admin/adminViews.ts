@@ -1,6 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
-export const ADMIN_VIEWS = ['overview', 'orders', 'products', 'instagram', 'messages'] as const;
+export const ADMIN_VIEWS = [
+  'overview',
+  'orders',
+  'products',
+  'categories',
+  'instagram',
+  'messages',
+  'settings',
+] as const;
 export type AdminView = (typeof ADMIN_VIEWS)[number];
 
 interface ViewConfig {
@@ -13,8 +21,10 @@ export const VIEW_CONFIG = {
   overview: { title: 'Visão geral', hash: '#visao' },
   orders: { title: 'Pedidos', hash: '#pedidos' },
   products: { title: 'Produtos', hash: '#produtos' },
+  categories: { title: 'Categorias', hash: '#categorias' },
   instagram: { title: 'Instagram', hash: '#instagram' },
   messages: { title: 'Mensagens', hash: '#mensagens' },
+  settings: { title: 'Configurações', hash: '#configuracoes' },
 } as const satisfies Record<AdminView, ViewConfig>;
 
 const DEFAULT_VIEW: AdminView = 'overview';

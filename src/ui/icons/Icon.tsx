@@ -106,6 +106,34 @@ const ICON_PATHS = {
       <circle cx="17" cy="17" r="2.5" />
     </>
   ),
+  folder: (
+    <>
+      <path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5Z" />
+    </>
+  ),
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M3 6h11v10H3z" />
+      <path d="M14 9h4l3 3.5V16h-7" />
+      <circle cx="7" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  history: (
+    <>
+      <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" />
+      <path d="M4 4v4.5h4.5" />
+      <path d="M12 8v4.5l3 2" />
+    </>
+  ),
+  arrowUp: <path d="m6 14 6-6 6 6" />,
+  arrowDown: <path d="m6 10 6 6 6-6" />,
 } as const satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_PATHS;

@@ -1,71 +1,22 @@
-import type { AdminProduct } from '../../domain/adminProduct';
-import type { ProductId } from '../../domain/catalog';
-import { movePost, togglePostOnSite, type MoveDirection } from '../../domain/instagram';
-import type { InquiryMessage, MessageStatus } from '../../domain/messages';
+import { restock, type AdminProduct } from '../../domain/adminProduct';
+import type { Category } from '../../domain/catalog';
+import { moveCategory, renameCategory } from '../../domain/categories';
+import { addPost, movePost, removePost, togglePostOnSite } from '../../domain/instagram';
+import type { InquiryMessage } from '../../domain/messages';
 import type { Cents } from '../../domain/money';
-import { updateOrderStatus, type OrderStatus } from '../../domain/orders';
 import type { PriceChange } from '../../domain/priceAdjustment';
 import { assertNever } from '../../shared/assertNever';
+import type {
+  AdminAction,
+  CategoryAction,
+  InstagramAction,
+  MessageAction,
+  OrderAction,
+  ProductAction,
+} from './adminActions';
 import type { AdminData } from './adminData';
 
-export type ProductAction =
-  | { readonly scope: 'products'; readonly type: 'productSaved'; readonly product: AdminProduct }
-  | { readonly scope: 'products'; readonly type: 'productRemoved'; readonly productId: ProductId }
-  | {
-      readonly scope: 'products';
-      readonly type: 'productPriceChanged';
-      readonly productId: ProductId;
-      readonly priceCents: Cents;
-    }
-  | {
-      readonly scope: 'products';
-      readonly type: 'productVisibilityChanged';
-      readonly productId: ProductId;
-      readonly isActive: boolean;
-    }
-  | { readonly scope: 'products'; readonly type: 'pricesAdjusted'; readonly changes: readonly PriceChange[] };
-
-export interface OrderAction {
-  readonly scope: 'orders';
-  readonly type: 'orderStatusUpdated';
-  readonly orderId: string;
-  readonly status: OrderStatus;
-  readonly trackingCode: string | null;
-}
-
-export type InstagramAction =
-  | { readonly scope: 'instagram'; readonly type: 'instagramPostToggled'; readonly postId: string }
-  | {
-      readonly scope: 'instagram';
-      readonly type: 'instagramPostMoved';
-      readonly postId: string;
-      readonly direction: MoveDirection;
-    }
-  | { readonly scope: 'instagram'; readonly type: 'instagramSynced'; readonly syncedAt: string };
-
-export type MessageAction =
-  | { readonly scope: 'messages'; readonly type: 'messageOpened'; readonly messageId: string }
-  | {
-      readonly scope: 'messages';
-      readonly type: 'messageStatusChanged';
-      readonly messageId: string;
-      readonly status: MessageStatus;
-    }
-  | { readonly scope: 'messages'; readonly type: 'messageMarkedUnread'; readonly messageId: string }
-  | {
-      readonly scope: 'messages';
-      readonly type: 'messageNotesChanged';
-      readonly messageId: string;
-      readonly notes: string;
-    };
-
-export interface ResetAction {
-  readonly scope: 'demo';
-  readonly type: 'dataReset';
-  readonly data: AdminData;
-}
-
-export type AdminAction = ProductAction | OrderAction | InstagramAction | MessageAction | ResetAction;
+export type { AdminAction } from './adminActions';
 
 function updateById<T extends { readonly id: string }>(
   items: readonly T[],
@@ -93,24 +44,64 @@ function applyPriceChanges(
   }));
 }
 
-function reduceProducts(products: readonly AdminProduct[], action: ProductAction): readonly AdminProduct[] {
+function reduceProducts(state: AdminData, action: ProductAction): AdminData {
+  const { products } = state;
   switch (action.type) {
     case 'productSaved':
-      return upsertProduct(products, action.product);
+      return { ...state, products: upsertProduct(products, action.product) };
     case 'productRemoved':
-      return products.filter((product) => product.id !== action.productId);
+      return { ...state, products: products.filter((product) => product.id !== action.productId) };
     case 'productPriceChanged':
-      return updateById(products, action.productId, (product) => ({
-        ...product,
-        priceCents: action.priceCents,
-      }));
+      return {
+        ...state,
+        products: updateById(products, action.productId, (product) => ({
+          ...product,
+          priceCents: action.priceCents,
+        })),
+      };
     case 'productVisibilityChanged':
-      return updateById(products, action.productId, (product) => ({ ...product, isActive: action.isActive }));
+      return {
+        ...state,
+        products: updateById(products, action.productId, (product) => ({
+          ...product,
+          isActive: action.isActive,
+        })),
+      };
     case 'pricesAdjusted':
-      return applyPriceChanges(products, action.changes);
+      return {
+        ...state,
+        products: applyPriceChanges(products, action.record.changes),
+        priceAdjustments: [action.record, ...state.priceAdjustments],
+      };
     default:
       return assertNever(action);
   }
+}
+
+function reduceCategories(categories: readonly Category[], action: CategoryAction): readonly Category[] {
+  switch (action.type) {
+    case 'categoryAdded':
+      return [...categories, action.category];
+    case 'categoryRenamed':
+      return renameCategory(categories, action.categoryId, action.name);
+    case 'categoryMoved':
+      return moveCategory(categories, action.categoryId, action.direction);
+    case 'categoriesReplaced':
+      return action.categories;
+    case 'categoryRemoved':
+      // The controller only removes empty categories (products use ON DELETE RESTRICT).
+      return categories.filter((category) => category.id !== action.categoryId);
+    default:
+      return assertNever(action);
+  }
+}
+
+function reduceOrders(state: AdminData, action: OrderAction): AdminData {
+  return {
+    ...state,
+    orders: updateById(state.orders, action.order.id, () => action.order),
+    products: restock(state.products, action.restockedItems),
+  };
 }
 
 function reduceMessages(
@@ -120,6 +111,8 @@ function reduceMessages(
   switch (action.type) {
     case 'messageOpened':
       return updateById(messages, action.messageId, (message) => ({ ...message, isRead: true }));
+    case 'messageUpdated':
+      return updateById(messages, action.message.id, () => action.message);
     case 'messageStatusChanged':
       return updateById(messages, action.messageId, (message) => ({ ...message, status: action.status }));
     case 'messageMarkedUnread':
@@ -143,8 +136,15 @@ function reduceInstagram(state: AdminData, action: InstagramAction): AdminData {
     }
     case 'instagramPostMoved':
       return { ...state, instagramPosts: movePost(state.instagramPosts, action.postId, action.direction) };
-    case 'instagramSynced':
-      return { ...state, instagramSyncedAt: action.syncedAt };
+    case 'instagramPostsReplaced':
+      return { ...state, instagramPosts: action.posts };
+    case 'instagramPostAdded': {
+      // Duplicates are refused by the controller first, as with the toggle above.
+      const result = addPost(state.instagramPosts, action.post);
+      return result.ok ? { ...state, instagramPosts: result.value } : state;
+    }
+    case 'instagramPostRemoved':
+      return { ...state, instagramPosts: removePost(state.instagramPosts, action.postId) };
     default:
       return assertNever(action);
   }
@@ -155,18 +155,17 @@ export function adminReducer(state: AdminData, action: AdminAction): AdminData {
     case 'demo':
       return action.data;
     case 'products':
-      return { ...state, products: reduceProducts(state.products, action) };
+      return reduceProducts(state, action);
+    case 'categories':
+      return { ...state, categories: reduceCategories(state.categories, action) };
     case 'orders':
-      return {
-        ...state,
-        orders: updateById(state.orders, action.orderId, (order) =>
-          updateOrderStatus(order, action.status, action.trackingCode),
-        ),
-      };
+      return reduceOrders(state, action);
     case 'instagram':
       return reduceInstagram(state, action);
     case 'messages':
       return { ...state, messages: reduceMessages(state.messages, action) };
+    case 'settings':
+      return { ...state, settings: action.settings };
     default:
       return assertNever(action);
   }

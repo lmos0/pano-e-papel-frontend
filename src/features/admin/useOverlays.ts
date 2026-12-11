@@ -7,9 +7,12 @@ export type DrawerContent =
   | { readonly kind: 'order'; readonly orderId: string }
   | { readonly kind: 'productEditor'; readonly productId: ProductId | null; readonly openCount: number };
 
+/** `openCount` remounts a form each time it opens, so it never shows the previous draft. */
 export type ModalContent =
   | { readonly kind: 'confirm'; readonly request: ConfirmRequest }
-  | { readonly kind: 'priceAdjustment'; readonly openCount: number };
+  | { readonly kind: 'priceAdjustment'; readonly openCount: number }
+  | { readonly kind: 'priceHistory' }
+  | { readonly kind: 'instagramPost'; readonly openCount: number };
 
 interface Overlay<T> {
   /** Kept after closing so the panel keeps its content while it slides away. */

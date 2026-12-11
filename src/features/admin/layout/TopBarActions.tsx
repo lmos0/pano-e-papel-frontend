@@ -6,7 +6,9 @@ interface TopBarActionsProps {
   readonly storeUrl: string;
   readonly onExport: () => void;
   readonly onPriceAdjustment: () => void;
+  readonly onPriceHistory: () => void;
   readonly onNewProduct: () => void;
+  readonly onNewInstagramPost: () => void;
 }
 
 export function TopBarActions({
@@ -14,7 +16,9 @@ export function TopBarActions({
   storeUrl,
   onExport,
   onPriceAdjustment,
+  onPriceHistory,
   onNewProduct,
+  onNewInstagramPost,
 }: TopBarActionsProps) {
   if (view === 'overview') {
     return (
@@ -33,6 +37,9 @@ export function TopBarActions({
   if (view === 'products') {
     return (
       <>
+        <button type="button" className="btn btn-claro" onClick={onPriceHistory}>
+          <Icon name="history" /> Histórico de preços
+        </button>
         <button type="button" className="btn btn-claro" onClick={onPriceAdjustment}>
           <Icon name="percent" /> Reajustar preços
         </button>
@@ -40,6 +47,13 @@ export function TopBarActions({
           <Icon name="plus" /> Novo produto
         </button>
       </>
+    );
+  }
+  if (view === 'instagram') {
+    return (
+      <button type="button" className="btn btn-primario" onClick={onNewInstagramPost}>
+        <Icon name="plus" /> Adicionar post
+      </button>
     );
   }
   return null;

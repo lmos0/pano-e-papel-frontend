@@ -1,4 +1,12 @@
-import type { Category } from '../../domain/catalog';
+import type { AdminProduct } from '../../domain/adminProduct';
+import type { Category, CategoryId, ProductId } from '../../domain/catalog';
+import type { InstagramPost } from '../../domain/instagram';
+import type { InquiryMessage, MessageStatus } from '../../domain/messages';
+import type { Cents } from '../../domain/money';
+import type { Order } from '../../domain/orders';
+import type { RequestDecision } from '../../domain/orderWorkflow';
+import type { PriceAdjustment, PriceAdjustmentRecord } from '../../domain/priceAdjustment';
+import type { StoreSettings } from '../../domain/storeSettings';
 import type { Clock } from '../../shared/clock';
 import type { Result } from '../../shared/result';
 import type { AdminData } from './adminData';
@@ -15,23 +23,75 @@ export interface AdminSession {
   signOut(): void;
 }
 
+export type ImageUploadScope = 'products' | 'instagram';
+
 export interface ImageReader {
-  /** Resizes the picture and returns it as a JPEG data URL. */
-  read(file: File): Promise<string>;
+  /** Prepares or uploads a picture and returns its display URL. */
+  read(file: File, scope?: ImageUploadScope): Promise<string>;
 }
 
 export interface IdGenerator {
   uniqueSuffix(): string;
 }
 
+export interface AdminProductPatch {
+  readonly priceCents?: Cents;
+  readonly isActive?: boolean;
+  readonly stockUnits?: number;
+}
+
+export interface AdminMessagePatch {
+  readonly status?: MessageStatus;
+  readonly markUnread?: boolean;
+  readonly internalNotes?: string;
+}
+
+export interface AdminGateway {
+  fetchSessionEmail(signal?: AbortSignal): Promise<string>;
+  loadAll(signal?: AbortSignal): Promise<AdminData>;
+
+  createCategory(name: string): Promise<Category>;
+  renameCategory(categoryId: CategoryId, name: string): Promise<Category>;
+  reorderCategories(orderedIds: readonly CategoryId[]): Promise<readonly Category[]>;
+  deleteCategory(categoryId: CategoryId): Promise<void>;
+
+  createProduct(product: AdminProduct): Promise<AdminProduct>;
+  updateProduct(product: AdminProduct): Promise<AdminProduct>;
+  patchProduct(productId: ProductId, patch: AdminProductPatch): Promise<AdminProduct>;
+  deleteProduct(productId: ProductId): Promise<void>;
+  applyPriceAdjustment(adjustment: PriceAdjustment, note: string): Promise<PriceAdjustmentRecord>;
+
+  startProduction(order: Order): Promise<Order>;
+  createShipment(order: Order): Promise<Order>;
+  markShipped(order: Order, trackingCode: string): Promise<Order>;
+  markDelivered(order: Order): Promise<Order>;
+  decideOrderRequest(order: Order, requestId: string, decision: RequestDecision): Promise<Order>;
+  completeRefund(order: Order): Promise<Order>;
+  exportOrdersCsv(): Promise<string>;
+
+  openMessage(messageId: string): Promise<InquiryMessage>;
+  updateMessage(messageId: string, patch: AdminMessagePatch): Promise<InquiryMessage>;
+
+  createInstagramPost(draft: {
+    readonly url: string;
+    readonly photo: string;
+    readonly caption: string;
+  }): Promise<InstagramPost>;
+  updateInstagramSelection(visiblePostIds: readonly string[]): Promise<readonly InstagramPost[]>;
+  deleteInstagramPost(postId: string): Promise<void>;
+
+  saveSettings(settings: StoreSettings): Promise<StoreSettings>;
+}
+
 export interface AdminServices {
-  readonly categories: readonly Category[];
   readonly repository: AdminRepository;
+  readonly gateway?: AdminGateway;
   readonly session: AdminSession;
   readonly imageReader: ImageReader;
   readonly idGenerator: IdGenerator;
   readonly clock: Clock;
   /** Where the "Ver a loja" links point. */
   readonly storeUrl: string;
+  /** Where "Sair" goes. In production it is Cloudflare Access's /cdn-cgi/access/logout (RF-36). */
   readonly loginUrl: string;
 }
