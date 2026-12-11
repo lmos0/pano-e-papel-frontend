@@ -15,7 +15,7 @@ const restrictLayers = (files, forbidden) => ({
 });
 
 export default defineConfig(
-  { ignores: ['dist', 'node_modules', 'coverage'] },
+  { ignores: ['dist', 'node_modules', 'coverage', '.react-router'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -23,7 +23,7 @@ export default defineConfig(
     languageOptions: {
       globals: { ...globals.browser },
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.js'] },
+        projectService: { allowDefaultProject: ['eslint.config.js', 'scripts/*.mjs'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -81,12 +81,13 @@ export default defineConfig(
     rules: { 'max-lines': 'off' },
   },
   {
-    files: ['*.config.{js,ts}'],
+    files: ['*.config.{js,ts}', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    // Plugins ship without types, so type-aware rules cannot judge this file.
-    files: ['eslint.config.js'],
+    // Plain JavaScript outside the TypeScript project (and plugins without types): type-aware
+    // rules cannot judge these files.
+    files: ['eslint.config.js', 'scripts/**'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   prettier,

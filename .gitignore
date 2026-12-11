@@ -3,3 +3,9 @@ AGENTS.md
 node_modules
 dist
 coverage
+.docs
+.react-router
+.env
+.env.local
+.env.*.local
+.idea/

@@ -1,8 +1,8 @@
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { UnexpectedStateError } from '../shared/errors';
+import { UnexpectedStateError } from '../../shared/errors';
 import { ErrorBoundary } from './ErrorBoundary';
-import { installGlobalErrorReporting } from './errorReporting';
+import { installGlobalErrorReporting } from '../errorReporting';
 
 const ROOT_ELEMENT_ID = 'root';
 

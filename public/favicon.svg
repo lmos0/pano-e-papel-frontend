@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A etiqueta vermelha do logo, com furo e barbante. -->
+  <g transform="rotate(-10 16 16)">
+    <path fill="#A84A3C" fill-rule="evenodd" stroke="#A84A3C" stroke-width="2" stroke-linejoin="round"
+      d="M16 3 L25 9.2 L25 29 L7 29 L7 9.2 Z M12.4 11 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0 Z"/>
+    <path d="M16 11 C14.2 6.5 10.5 3.6 6.5 4.4" fill="none" stroke="#C9AE86" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
-import '../styles/admin.css';
-import { LoginPage } from '../features/adminLogin/LoginPage';
-import { sessionKeyValueStore } from '../infrastructure/storage/browserStorage';
-import { createBrowserAdminSession } from '../infrastructure/storage/browserAdminSession';
+import '../../styles/admin.css';
+import { LoginPage } from '../../features/adminLogin/LoginPage';
+import { sessionKeyValueStore } from '../../infrastructure/storage/browserStorage';
+import { createBrowserAdminSession } from '../../infrastructure/storage/browserAdminSession';
 import { mountApp } from './mountApp';
 
 // Keeps the short pause of the prototype so the "Entrando…" state is visible.
@@ -11,7 +11,7 @@ mountApp(
   <LoginPage
     services={{
       session: createBrowserAdminSession(sessionKeyValueStore),
-      storeUrl: '../index.html',
+      storeUrl: '/',
       goToPanel: () => {
         window.setTimeout(() => {
           window.location.assign('painel.html');

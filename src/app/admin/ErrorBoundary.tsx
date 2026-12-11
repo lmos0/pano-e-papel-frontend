@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { logger } from '../infrastructure/logger';
+import { logger } from '../../infrastructure/logger';
+import { errorName } from '../errorReporting';
+import { ErrorFallback } from '../ErrorFallback';
 
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
@@ -18,26 +20,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   override componentDidCatch(error: unknown, info: ErrorInfo): void {
     logger.error('render_failed', {
-      errorName: error instanceof Error ? error.name : typeof error,
+      errorName: errorName(error),
       hasComponentStack: info.componentStack !== null && info.componentStack !== undefined,
     });
   }
 
   override render(): ReactNode {
     if (!this.state.hasError) return this.props.children;
-    return (
-      <div className="erro-geral" role="alert">
-        <p>Algo deu errado ao abrir esta página.</p>
-        <button
-          type="button"
-          className="btn btn-primario"
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          Tentar de novo
-        </button>
-      </div>
-    );
+    return <ErrorFallback />;
   }
 }
