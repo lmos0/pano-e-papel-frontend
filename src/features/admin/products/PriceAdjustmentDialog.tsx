@@ -1,14 +1,17 @@
 import { useState, type SubmitEvent } from 'react';
 import type { AdminProduct } from '../../../domain/adminProduct';
-import { CATEGORY_IDS, type Category } from '../../../domain/catalog';
+import { findCategoryId, type Category } from '../../../domain/catalog';
 import { formatMoney } from '../../../domain/money';
 import {
+  hasEffect,
+  MAX_ADJUSTMENT_NOTE_LENGTH,
   MAX_ADJUSTMENT_PERCENT,
   previewPriceAdjustment,
   type AdjustmentDirection,
   type AdjustmentScope,
   type PriceChange,
 } from '../../../domain/priceAdjustment';
+import type { AppliedAdjustment } from '../controllers/productController';
 
 const DEFAULT_PERCENT = '10';
 
@@ -17,11 +20,7 @@ interface PriceAdjustmentDialogProps {
   readonly categories: readonly Category[];
   readonly titleId: string;
   readonly onCancel: () => void;
-  readonly onApply: (changes: readonly PriceChange[]) => void;
-}
-
-function isScope(value: string): value is AdjustmentScope {
-  return value === 'all' || CATEGORY_IDS.some((categoryId) => categoryId === value);
+  readonly onApply: (adjustment: AppliedAdjustment) => void;
 }
 
 function isDirection(value: string): value is AdjustmentDirection {
@@ -45,17 +44,16 @@ export function PriceAdjustmentDialog({
   const [direction, setDirection] = useState<AdjustmentDirection>('increase');
   const [percent, setPercent] = useState(DEFAULT_PERCENT);
   const [shouldRoundToNinety, setShouldRoundToNinety] = useState(true);
+  const [note, setNote] = useState('');
 
-  const changes = previewPriceAdjustment(products, {
-    scope,
-    direction,
-    percent: Number.parseFloat(percent),
-    shouldRoundToNinety,
-  });
+  const adjustment = { scope, direction, percent: Number.parseFloat(percent), shouldRoundToNinety };
+  const changes = previewPriceAdjustment(products, adjustment);
+  const canApply = hasEffect(changes);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    onApply(changes);
+    if (!canApply) return;
+    onApply({ ...adjustment, note, changes });
   }
 
   return (
@@ -72,7 +70,8 @@ export function PriceAdjustmentDialog({
             name="scope"
             value={scope}
             onChange={(event) => {
-              if (isScope(event.target.value)) setScope(event.target.value);
+              const { value } = event.target;
+              setScope(value === 'all' ? 'all' : (findCategoryId(categories, value) ?? 'all'));
             }}
           >
             <option value="all">Todos os produtos</option>
@@ -125,6 +124,20 @@ export function PriceAdjustmentDialog({
           <span>Arredondar para ,90</span>
         </label>
       </div>
+      <label className="campo">
+        <span>
+          Motivo <small>(opcional, fica no histórico)</small>
+        </span>
+        <input
+          name="note"
+          maxLength={MAX_ADJUSTMENT_NOTE_LENGTH}
+          placeholder="Ex.: papel e fio subiram no fornecedor"
+          value={note}
+          onChange={(event) => {
+            setNote(event.target.value);
+          }}
+        />
+      </label>
       <div className="previa">
         {changes.length === 0 ? (
           <p className="vazio">Nenhum produto nessa categoria.</p>
@@ -153,7 +166,7 @@ export function PriceAdjustmentDialog({
         <button type="button" className="btn btn-claro" onClick={onCancel}>
           Cancelar
         </button>
-        <button type="submit" className="btn btn-primario">
+        <button type="submit" className="btn btn-primario" disabled={!canApply}>
           Aplicar reajuste
         </button>
       </div>

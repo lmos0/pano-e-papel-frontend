@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AdminProduct } from '../../../domain/adminProduct';
-import { CATEGORY_IDS, findCategoryName, type Category, type CategoryId } from '../../../domain/catalog';
+import { findCategoryId, findCategoryName, type Category, type CategoryId } from '../../../domain/catalog';
 import type { Cents } from '../../../domain/money';
 import { normalizeForSearch, pluralize } from '../../../shared/text';
 import { Icon } from '../../../ui/icons/Icon';
@@ -23,10 +23,6 @@ const VISIBILITY_PREDICATES = {
 } as const satisfies Record<VisibilityFilter, (product: AdminProduct) => boolean>;
 
 const COLUMN_COUNT = 6;
-
-function isCategoryFilter(value: string): value is CategoryFilter {
-  return value === 'all' || CATEGORY_IDS.some((categoryId) => categoryId === value);
-}
 
 interface ProductsViewProps {
   readonly products: readonly AdminProduct[];
@@ -77,7 +73,8 @@ export function ProductsView({
             className="select"
             value={categoryFilter}
             onChange={(event) => {
-              if (isCategoryFilter(event.target.value)) setCategoryFilter(event.target.value);
+              const { value } = event.target;
+              setCategoryFilter(value === 'all' ? 'all' : (findCategoryId(categories, value) ?? 'all'));
             }}
           >
             <option value="all">Todas as categorias</option>

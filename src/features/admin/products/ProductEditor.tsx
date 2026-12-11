@@ -6,26 +6,31 @@ import {
   type AdminProduct,
   type ProductDetails,
 } from '../../../domain/adminProduct';
-import { CATEGORY_IDS, createProductId, type Category } from '../../../domain/catalog';
+import { createProductId, type Category, type CategoryId } from '../../../domain/catalog';
 import { normalizeForSearch } from '../../../shared/text';
 import { Icon } from '../../../ui/icons/Icon';
 import { DrawerHeader } from '../common/DrawerHeader';
 import type { IdGenerator, ImageReader } from '../ports';
 import { PhotoManager } from './PhotoManager';
+import { CustomFieldsEditor } from './CustomFieldsEditor';
 import type { UpdateProductField } from './productFieldProps';
 import {
   initialProductFormValues,
+  NO_PRODUCT_FORM_ERRORS,
   parseProductForm,
-  type ProductFormField,
+  type ProductFormErrors,
   type ProductFormValues,
 } from './productForm';
 import { ProductInfoSection } from './ProductInfoSection';
-import { ProductOptionsSections } from './ProductOptionsSections';
+import { ProductPackageSection } from './ProductPackageSection';
 import { ProductPricingSection } from './ProductPricingSection';
+import { ProductVisibilitySection } from './ProductVisibilitySection';
 
 interface ProductEditorProps {
   readonly product: AdminProduct | null;
   readonly categories: readonly Category[];
+  /** Preselected for a new product; the panel only opens the editor when a category exists. */
+  readonly defaultCategoryId: CategoryId;
   readonly titleId: string;
   readonly imageReader: ImageReader;
   readonly idGenerator: IdGenerator;
@@ -66,6 +71,7 @@ function editorTexts(product: AdminProduct | null): EditorTexts {
 export function ProductEditor({
   product,
   categories,
+  defaultCategoryId,
   titleId,
   imageReader,
   idGenerator,
@@ -74,12 +80,12 @@ export function ProductEditor({
   onClose,
   onNotice,
 }: ProductEditorProps) {
-  const defaultCategory = categories[0]?.id ?? CATEGORY_IDS[0];
   const [values, setValues] = useState<ProductFormValues>(() =>
-    initialProductFormValues(product, defaultCategory),
+    initialProductFormValues(product, defaultCategoryId),
   );
   const [photos, setPhotos] = useState<readonly string[]>(product?.photos ?? []);
-  const [invalidFields, setInvalidFields] = useState<readonly ProductFormField[]>([]);
+  const [errors, setErrors] = useState<ProductFormErrors>(NO_PRODUCT_FORM_ERRORS);
+  const fieldCountRef = useRef(values.customFields.length);
   const nameRef = useRef<HTMLInputElement>(null);
   const priceRef = useRef<HTMLInputElement>(null);
   const fieldRefs = { name: nameRef, price: priceRef } as const;
@@ -93,13 +99,17 @@ export function ProductEditor({
     event.preventDefault();
     const parsed = parseProductForm(values);
     if (!parsed.ok) {
-      setInvalidFields(parsed.error);
-      const [firstInvalid] = parsed.error;
+      setErrors(parsed.error);
+      const [firstInvalid] = parsed.error.fields;
       if (firstInvalid !== undefined) fieldRefs[firstInvalid].current?.focus();
-      onNotice('Preencha o nome e um preço maior que zero.');
+      onNotice(
+        parsed.error.fields.length > 0
+          ? 'Preencha o nome e um preço maior que zero.'
+          : 'Dê um rótulo a cada campo de personalização, e pelo menos duas opções às listas.',
+      );
       return;
     }
-    setInvalidFields([]);
+    setErrors(NO_PRODUCT_FORM_ERRORS);
     onSave(buildProduct(product, parsed.value, photos, idGenerator), product === null);
   }
 
@@ -125,17 +135,29 @@ export function ProductEditor({
         <ProductInfoSection
           values={values}
           categories={categories}
-          isNameInvalid={invalidFields.includes('name')}
+          isNameInvalid={errors.fields.includes('name')}
           nameRef={nameRef}
           onChange={updateField}
         />
         <ProductPricingSection
           values={values}
-          isPriceInvalid={invalidFields.includes('price')}
+          isPriceInvalid={errors.fields.includes('price')}
           priceRef={priceRef}
           onChange={updateField}
         />
-        <ProductOptionsSections values={values} onChange={updateField} />
+        <ProductPackageSection values={values} onChange={updateField} />
+        <CustomFieldsEditor
+          fields={values.customFields}
+          invalidIds={errors.customFieldIds}
+          createFieldId={() => {
+            fieldCountRef.current += 1;
+            return `campo-${idGenerator.uniqueSuffix()}-${fieldCountRef.current}`;
+          }}
+          onChange={(customFields) => {
+            updateField('customFields', customFields);
+          }}
+        />
+        <ProductVisibilitySection values={values} onChange={updateField} />
       </div>
       <footer className="gaveta-pe">
         {product !== null && (

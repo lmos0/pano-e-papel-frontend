@@ -6,6 +6,7 @@ import {
   removePhoto,
 } from '../../../domain/adminProduct';
 import type { IllustrationName } from '../../../domain/illustration';
+import { userErrorMessage } from '../../../shared/errors';
 import { pluralize } from '../../../shared/text';
 import { classNames } from '../../../ui/classNames';
 import { Icon } from '../../../ui/icons/Icon';
@@ -51,8 +52,7 @@ export function PhotoManager({
     const accepted = images.slice(0, slots);
 
     setIsReading(true);
-    // API: upload the files to the backend (e.g. POST /products/:id/photos) instead of keeping data URLs.
-    const results = await Promise.allSettled(accepted.map((file) => imageReader.read(file)));
+    const results = await Promise.allSettled(accepted.map((file) => imageReader.read(file, 'products')));
     setIsReading(false);
 
     const added = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
@@ -62,8 +62,11 @@ export function PhotoManager({
       onNotice(`${pluralize(added.length, 'foto adicionada', 'fotos adicionadas')}. Não esqueça de salvar.`);
       return;
     }
+    const failedResult = results[failedIndex];
     const failedFile = accepted[failedIndex];
-    if (failedFile !== undefined) onNotice(`Não consegui ler “${failedFile.name}”.`);
+    if (failedResult?.status === 'rejected' && failedFile !== undefined) {
+      onNotice(userErrorMessage(failedResult.reason, `Não consegui ler “${failedFile.name}”.`));
+    }
   }
 
   function handleDragOver(event: DragEvent<HTMLLabelElement>) {

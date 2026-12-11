@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { MAX_PRODUCTION_DAYS, MIN_PRODUCTION_DAYS } from '../../../domain/adminProduct';
+import { MAX_PRODUCTION_DAYS, MAX_STOCK_UNITS, MIN_PRODUCTION_DAYS } from '../../../domain/adminProduct';
 import { PRODUCT_BADGES } from '../../../domain/catalog';
 import { classNames } from '../../../ui/classNames';
 import { isOneOf, type UpdateProductField } from './productFieldProps';
@@ -20,7 +20,7 @@ export function ProductPricingSection({
 }: ProductPricingSectionProps) {
   return (
     <section className="bloco">
-      <h3>Preço e produção</h3>
+      <h3>Preço, estoque e produção</h3>
       <div className="grade-2">
         <label className={classNames('campo', isPriceInvalid && 'invalido')}>
           <span>Preço</span>
@@ -63,6 +63,22 @@ export function ProductPricingSection({
                 onChange('promoPrice', event.target.value);
               }}
             />
+          </span>
+        </label>
+        <label className="campo">
+          <span>Estoque</span>
+          <span className="campo-sufixo">
+            <input
+              name="stockUnits"
+              type="number"
+              min="0"
+              max={MAX_STOCK_UNITS}
+              value={values.stockUnits}
+              onChange={(event) => {
+                onChange('stockUnits', event.target.value);
+              }}
+            />
+            <em>unidades</em>
           </span>
         </label>
         <label className="campo">

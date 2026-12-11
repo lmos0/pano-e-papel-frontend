@@ -17,8 +17,9 @@ interface ProductRowProps {
 
 function productDetails(product: AdminProduct): string {
   const photos = product.photos.length > 0 ? pluralize(product.photos.length, 'foto', 'fotos') : 'sem fotos';
-  const customizable = product.personalizationPrompt === null ? null : 'personalizável';
-  return [photos, customizable, product.badge].filter((part) => part !== null).join(' · ');
+  const stock = product.stockUnits === 0 ? 'esgotado' : `${product.stockUnits} em estoque`;
+  const customizable = product.customFields.length === 0 ? null : 'personalizável';
+  return [stock, photos, customizable, product.badge].filter((part) => part !== null).join(' · ');
 }
 
 export function ProductRow({

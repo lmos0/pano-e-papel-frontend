@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
-import { CATEGORY_IDS, type Category } from '../../../domain/catalog';
+import { MAX_HIGHLIGHTS } from '../../../domain/adminProduct';
+import { findCategoryId, type Category } from '../../../domain/catalog';
 import { classNames } from '../../../ui/classNames';
-import { isOneOf, type UpdateProductField } from './productFieldProps';
+import type { UpdateProductField } from './productFieldProps';
 import type { ProductFormValues } from './productForm';
 
 interface ProductInfoSectionProps {
@@ -42,7 +43,8 @@ export function ProductInfoSection({
           name="categoryId"
           value={values.categoryId}
           onChange={(event) => {
-            if (isOneOf(CATEGORY_IDS, event.target.value)) onChange('categoryId', event.target.value);
+            const categoryId = findCategoryId(categories, event.target.value);
+            if (categoryId !== null) onChange('categoryId', categoryId);
           }}
         >
           {categories.map((category) => (
@@ -61,6 +63,20 @@ export function ProductInfoSection({
           value={values.description}
           onChange={(event) => {
             onChange('description', event.target.value);
+          }}
+        ></textarea>
+      </label>
+      <label className="campo">
+        <span>
+          Destaques <small>(um por linha, até {MAX_HIGHLIGHTS})</small>
+        </span>
+        <textarea
+          name="highlights"
+          rows={3}
+          placeholder={'Feito à mão, letra por letra\nHastes firmes para o bolo'}
+          value={values.highlights}
+          onChange={(event) => {
+            onChange('highlights', event.target.value);
           }}
         ></textarea>
       </label>
