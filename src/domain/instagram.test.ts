@@ -1,6 +1,9 @@
 import {
+  addPost,
   INSTAGRAM_SLOT_COUNT,
   movePost,
+  normalizeInstagramUrl,
+  removePost,
   selectedPosts,
   togglePostOnSite,
   type InstagramPost,
@@ -9,11 +12,12 @@ import {
 function post(id: string, position: number | null): InstagramPost {
   return {
     id,
+    url: `https://www.instagram.com/p/${id}/`,
+    photo: null,
     illustration: 'flor',
     tone: '#F3EEE6',
     caption: id,
-    postedOn: '2026-12-01',
-    likes: 1,
+    createdAt: '2026-12-01T10:00:00',
     position,
   };
 }
@@ -50,5 +54,37 @@ describe('instagram showcase', () => {
 
     expect(selectedPosts(movePost(posts, 'a', 1)).map((item) => item.id)).toEqual(['b', 'a']);
     expect(movePost(posts, 'a', -1)).toBe(posts);
+  });
+
+  it('closes the gap on the site when a post is removed', () => {
+    const posts = [post('a', 1), post('b', 2), post('c', 3)];
+
+    expect(selectedPosts(removePost(posts, 'b')).map((item) => [item.id, item.position])).toEqual([
+      ['a', 1],
+      ['c', 2],
+    ]);
+  });
+
+  it('refuses a post that is already registered', () => {
+    expect(addPost([post('a', 1)], post('a', null))).toEqual({ ok: false, error: 'duplicate' });
+  });
+});
+
+describe('instagram links', () => {
+  it('normalizes links to posts and reels, dropping tracking parameters', () => {
+    expect(normalizeInstagramUrl(' https://instagram.com/reel/Cx9_ab-1/?igsh=abc ')).toEqual({
+      ok: true,
+      value: 'https://www.instagram.com/p/Cx9_ab-1/',
+    });
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'http://www.instagram.com/p/Cx9/',
+    'https://www.instagram.com/ateliepanoepapel/',
+    'https://instagram.com.golpe.example/p/Cx9/',
+    'não é um link',
+  ])('refuses %s', (link) => {
+    expect(normalizeInstagramUrl(link)).toEqual({ ok: false, error: 'invalid_url' });
   });
 });

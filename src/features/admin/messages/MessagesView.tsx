@@ -19,7 +19,6 @@ interface MessagesViewProps {
   readonly onFilterChange: (filter: MessageFilter) => void;
   readonly onOpen: (messageId: string) => void;
   readonly onClose: () => void;
-  readonly onReply: (message: InquiryMessage) => void;
   readonly onStatusChange: (message: InquiryMessage, status: MessageStatus) => void;
   readonly onMarkUnread: (message: InquiryMessage) => void;
   readonly onNotesChange: (message: InquiryMessage, notes: string) => void;

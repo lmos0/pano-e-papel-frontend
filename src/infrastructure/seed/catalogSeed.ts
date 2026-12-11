@@ -1,19 +1,19 @@
 // Provisional catalog: names, prices and lead times are examples until the studio sends the real ones.
-import { toProductId, type Catalog, type Category, type Product } from '../../domain/catalog';
+import { toCategoryId, toProductId, type Catalog, type Category, type Product } from '../../domain/catalog';
 import { toCents } from '../../domain/money';
 
 const CATEGORIES: readonly Category[] = [
-  { id: 'toppers', name: 'Toppers' },
-  { id: 'mesa', name: 'Mesa posta' },
-  { id: 'tecido', name: 'Tecido' },
-  { id: 'decoracao', name: 'Decoração' },
+  { id: toCategoryId('toppers'), name: 'Toppers' },
+  { id: toCategoryId('mesa'), name: 'Mesa posta' },
+  { id: toCategoryId('tecido'), name: 'Tecido' },
+  { id: toCategoryId('decoracao'), name: 'Decoração' },
 ];
 
 const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('topper-nome'),
     name: 'Topper com nome em arame',
-    categoryId: 'toppers',
+    categoryId: toCategoryId('toppers'),
     priceCents: toCents(8900),
     illustration: 'topperNome',
     tone: '#ECEBE8',
@@ -26,7 +26,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('fadinhas'),
     name: 'Fadinhas de papel (kit com 4)',
-    categoryId: 'toppers',
+    categoryId: toCategoryId('toppers'),
     priceCents: toCents(6800),
     illustration: 'fadas',
     tone: '#F2ECEA',
@@ -39,7 +39,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('estrelas'),
     name: 'Marcadores de lugar Estrela (10 un.)',
-    categoryId: 'mesa',
+    categoryId: toCategoryId('mesa'),
     priceCents: toCents(6500),
     illustration: 'estrela',
     tone: '#ECEEF1',
@@ -52,7 +52,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('plaquinhas'),
     name: 'Plaquinhas para doces (12 un.)',
-    categoryId: 'mesa',
+    categoryId: toCategoryId('mesa'),
     priceCents: toCents(5400),
     illustration: 'plaquinhas',
     tone: '#F1EDE5',
@@ -65,7 +65,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('peixinho'),
     name: 'Saquinho Peixinho listrado',
-    categoryId: 'tecido',
+    categoryId: toCategoryId('tecido'),
     priceCents: toCents(4200),
     illustration: 'peixe',
     tone: '#ECEFF2',
@@ -78,7 +78,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('tag'),
     name: 'Tags personalizadas (20 un.)',
-    categoryId: 'tecido',
+    categoryId: toCategoryId('tecido'),
     priceCents: toCents(3800),
     illustration: 'tag',
     tone: '#F3EFE3',
@@ -91,7 +91,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('coroa'),
     name: 'Coroa de aniversário personalizada',
-    categoryId: 'decoracao',
+    categoryId: toCategoryId('decoracao'),
     priceCents: toCents(5800),
     illustration: 'coroa',
     tone: '#EFEDE6',
@@ -104,7 +104,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('flor'),
     name: 'Flores de papel (trio)',
-    categoryId: 'decoracao',
+    categoryId: toCategoryId('decoracao'),
     priceCents: toCents(7500),
     illustration: 'flor',
     tone: '#F3EEE6',
@@ -117,7 +117,7 @@ const PRODUCTS: readonly Product[] = [
   {
     id: toProductId('medalha'),
     name: 'Quadrinho em metal repuxado',
-    categoryId: 'decoracao',
+    categoryId: toCategoryId('decoracao'),
     priceCents: toCents(9600),
     illustration: 'medalha',
     tone: '#EFECEA',

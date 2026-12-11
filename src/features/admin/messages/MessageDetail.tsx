@@ -1,14 +1,14 @@
 import { formatDaysUntil, formatLongDate, formatRelativeDateTime } from '../../../domain/dates';
-import { isEmailContact, type InquiryMessage, type MessageStatus } from '../../../domain/messages';
+import type { InquiryMessage, MessageStatus } from '../../../domain/messages';
 import { Icon } from '../../../ui/icons/Icon';
 import { Illustration } from '../../../ui/illustrations/Illustration';
 import { MessageStatusChip } from '../common/MessageStatusChip';
+import { ReplyLink } from './ReplyLink';
 
 interface MessageDetailProps {
   readonly message: InquiryMessage | undefined;
   readonly now: Date;
   readonly onBack: () => void;
-  readonly onReply: (message: InquiryMessage) => void;
   readonly onStatusChange: (message: InquiryMessage, status: MessageStatus) => void;
   readonly onMarkUnread: (message: InquiryMessage) => void;
   readonly onNotesChange: (message: InquiryMessage, notes: string) => void;
@@ -18,7 +18,6 @@ export function MessageDetail({
   message,
   now,
   onBack,
-  onReply,
   onStatusChange,
   onMarkUnread,
   onNotesChange,
@@ -32,7 +31,6 @@ export function MessageDetail({
     );
   }
 
-  const isEmail = isEmailContact(message.contact);
   const isAnswered = message.status === 'answered';
   const isArchived = message.status === 'archived';
 
@@ -74,15 +72,7 @@ export function MessageDetail({
         <p>{message.body}</p>
       </div>
       <div className="msg-acoes">
-        <button
-          type="button"
-          className="btn btn-primario"
-          onClick={() => {
-            onReply(message);
-          }}
-        >
-          <Icon name={isEmail ? 'letter' : 'whatsapp'} /> Responder por {isEmail ? 'e-mail' : 'WhatsApp'}
-        </button>
+        <ReplyLink contact={message.contact} />
         <button
           type="button"
           className="btn btn-claro"
