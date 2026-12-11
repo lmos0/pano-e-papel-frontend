@@ -3,15 +3,13 @@ import type { AdminProduct } from '../../../domain/adminProduct';
 import {
   countByStatus,
   filterOrders,
-  ORDER_STATUSES,
+  ORDER_LIST_FILTERS,
   type Order,
   type OrderStatusFilter,
 } from '../../../domain/orders';
 import { Icon } from '../../../ui/icons/Icon';
 import { ORDER_FILTER_LABELS } from '../statusLabels';
 import { OrdersTable } from './OrdersTable';
-
-const ORDER_FILTERS: readonly OrderStatusFilter[] = ['all', ...ORDER_STATUSES];
 
 interface OrdersViewProps {
   readonly orders: readonly Order[];
@@ -28,7 +26,7 @@ export function OrdersView({ orders, now, findProduct, onOrderOpen }: OrdersView
     <>
       <div className="barra">
         <div className="abas" role="group" aria-label="Filtrar por status">
-          {ORDER_FILTERS.map((filter) => (
+          {ORDER_LIST_FILTERS.map((filter) => (
             <button
               key={filter}
               type="button"

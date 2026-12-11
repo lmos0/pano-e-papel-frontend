@@ -1,11 +1,12 @@
 import type { AdminProduct } from '../../../domain/adminProduct';
 import { formatRelativeDateTime } from '../../../domain/dates';
 import { formatMoney } from '../../../domain/money';
-import { orderPieceCount, orderTotal, type Order } from '../../../domain/orders';
+import { openRequest, orderPieceCount, orderTotal, type Order } from '../../../domain/orders';
 import { pluralize } from '../../../shared/text';
 import { Icon } from '../../../ui/icons/Icon';
 import { OrderStatusChip } from '../common/OrderStatusChip';
 import { ProductThumb } from '../common/ProductThumb';
+import { REQUEST_KIND_LABELS } from '../statusLabels';
 
 const MAX_THUMBS_PER_ROW = 3;
 
@@ -17,6 +18,7 @@ interface OrderRowProps {
 }
 
 export function OrderRow({ order, now, findProduct, onOpen }: OrderRowProps) {
+  const request = openRequest(order);
   return (
     <tr className="linha-clicavel">
       <td>
@@ -53,7 +55,13 @@ export function OrderRow({ order, now, findProduct, onOpen }: OrderRowProps) {
       </td>
       <td className="num nowrap">{formatMoney(orderTotal(order))}</td>
       <td>
-        <OrderStatusChip status={order.status} />
+        <span className="cel-status">
+          <OrderStatusChip status={order.status} />
+          {request !== null && (
+            <span className="chip chip-alerta">pediu {REQUEST_KIND_LABELS[request.kind].noun}</span>
+          )}
+          {order.refundStatus === 'pending' && <span className="chip chip-alerta">estorno pendente</span>}
+        </span>
       </td>
       <td className="seta">
         <Icon name="chevronRight" />

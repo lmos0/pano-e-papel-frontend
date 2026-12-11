@@ -2,11 +2,19 @@ import type { AdminProduct } from '../../../domain/adminProduct';
 import { formatMonthName, formatWeekdayDate, greetingFor } from '../../../domain/dates';
 import { filterMessages, unreadCount } from '../../../domain/messages';
 import { formatMoney } from '../../../domain/money';
-import { monthlySales, productionQueue, sortMostRecentFirst } from '../../../domain/orders';
+import {
+  countOpenRequests,
+  monthlySales,
+  piecesInProduction,
+  productionQueue,
+  sortMostRecentFirst,
+} from '../../../domain/orders';
+import { countOpenOrders, storeAvailability } from '../../../domain/storeSettings';
 import { pluralize } from '../../../shared/text';
 import type { AdminData } from '../adminData';
 import { VIEW_CONFIG } from '../adminViews';
 import { OrdersTable } from '../orders/OrdersTable';
+import { OverviewNotices } from './OverviewNotices';
 import { ProductionQueue } from './ProductionQueue';
 import { RecentMessages } from './RecentMessages';
 import { StatCard } from './StatCard';
@@ -23,8 +31,11 @@ interface OverviewViewProps {
 }
 
 export function OverviewView({ data, now, findProduct, onOrderOpen, onMessageOpen }: OverviewViewProps) {
-  const newOrderCount = data.orders.filter((order) => order.status === 'new').length;
+  const newOrderCount = data.orders.filter((order) => order.status === 'paid').length;
   const inProductionCount = data.orders.filter((order) => order.status === 'inProduction').length;
+  const pieceCount = piecesInProduction(data.orders);
+  const requestCount = countOpenRequests(data.orders);
+  const availability = storeAvailability(data.settings, countOpenOrders(data.orders));
   const queue = productionQueue(data.orders);
   const sales = monthlySales(data.orders, now);
   const recentMessages = filterMessages(data.messages, 'all').slice(0, RECENT_MESSAGE_COUNT);
@@ -37,24 +48,26 @@ export function OverviewView({ data, now, findProduct, onOrderOpen, onMessageOpe
         <p className="ola-data">{formatWeekdayDate(now)}</p>
       </section>
 
+      <OverviewNotices availability={availability} requestCount={requestCount} />
+
       <div className="stats">
         <StatCard
           label="Pedidos novos"
           value={newOrderCount}
-          hint="aguardando confirmação"
+          hint="pagos, aguardando produção"
           href={VIEW_CONFIG.orders.hash}
           isHighlighted
         />
         <StatCard
           label="Em produção"
           value={inProductionCount}
-          hint={`${pluralize(queue.length, 'peça', 'peças')} na mesa`}
+          hint={`${pluralize(pieceCount, 'peça', 'peças')} na mesa`}
           href={VIEW_CONFIG.orders.hash}
         />
         <StatCard
           label={`Vendas em ${formatMonthName(sales.referenceDate)}`}
-          value={formatMoney(sales.totalCents)}
-          hint={pluralize(sales.orderCount, 'pedido', 'pedidos')}
+          value={formatMoney(sales.subtotalCents)}
+          hint={`${pluralize(sales.orderCount, 'pedido', 'pedidos')}, sem frete`}
           href={VIEW_CONFIG.orders.hash}
         />
         <StatCard

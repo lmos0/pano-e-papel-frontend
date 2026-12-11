@@ -1,16 +1,24 @@
 import { SAMPLE_ORDERS } from '../infrastructure/seed/adminSamples';
-import { filterOrders, monthlySales, orderTotal, productionQueue, updateOrderStatus } from './orders';
+import {
+  countOpenRequests,
+  filterOrders,
+  monthlySales,
+  orderSubtotal,
+  orderTotal,
+  piecesInProduction,
+  productionQueue,
+} from './orders';
 
 describe('orders', () => {
   it('finds orders by customer name ignoring accents and case', () => {
     expect(filterOrders(SAMPLE_ORDERS, 'all', 'patricia').map((order) => order.id)).toEqual(['#1042']);
   });
 
-  it('lists pieces to produce from the oldest open order first', () => {
+  it('lists pieces to produce from the oldest paid or in-production order first', () => {
     const queue = productionQueue(SAMPLE_ORDERS);
 
     expect(queue[0]?.order.id).toBe('#1044');
-    expect(queue.every(({ order }) => order.status === 'new' || order.status === 'inProduction')).toBe(true);
+    expect(queue.every(({ order }) => order.status === 'paid' || order.status === 'inProduction')).toBe(true);
   });
 
   it('adds shipping to the order total', () => {
@@ -19,18 +27,25 @@ describe('orders', () => {
     expect(order === undefined ? null : orderTotal(order)).toBe(8900 + 6500 + 1890);
   });
 
-  it('sums the sales of the most recent month without cancelled orders', () => {
+  it('counts the pieces of the orders in production only', () => {
+    // #1046: 1 + 2, #1045: 2 + 1, #1044: 1 + 1.
+    expect(piecesInProduction(SAMPLE_ORDERS)).toBe(8);
+  });
+
+  it('sums the sales of the month without shipping, leaving out unpaid, expired and undone orders', () => {
     const sales = monthlySales(SAMPLE_ORDERS, new Date('2026-12-10T12:00:00'));
+    const decemberSales = SAMPLE_ORDERS.filter(
+      (order) =>
+        order.date.startsWith('2026-12') &&
+        ['paid', 'inProduction', 'shipped', 'delivered'].includes(order.status),
+    );
 
     expect(sales.referenceDate.getMonth()).toBe(11);
     expect(sales.orderCount).toBe(8);
+    expect(sales.subtotalCents).toBe(decemberSales.reduce((total, order) => total + orderSubtotal(order), 0));
   });
 
-  it('keeps the tracking code only for shipped or delivered orders', () => {
-    const [order] = SAMPLE_ORDERS;
-    if (order === undefined) throw new Error('Sample orders are empty.');
-
-    expect(updateOrderStatus(order, 'shipped', 'QB1BR').trackingCode).toBe('QB1BR');
-    expect(updateOrderStatus(order, 'inProduction', 'QB1BR').trackingCode).toBeNull();
+  it('counts the orders with a cancellation or return waiting for a decision', () => {
+    expect(countOpenRequests(SAMPLE_ORDERS)).toBe(2);
   });
 });
