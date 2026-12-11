@@ -9,6 +9,8 @@ export const STORE_COPY = {
   allCategories: 'Tudo',
   addedToCart: 'adicionado à sacola',
   checkoutPlaceholder: 'Protótipo: aqui entra o checkout (frete, pagamento e confirmação).',
+  catalogLoading: 'Só um instante: a loja ainda está carregando os produtos.',
+  catalogFailed: 'Não foi possível carregar os produtos agora. Recarregue a página para continuar.',
   inquirySent: 'Mensagem enviada! O ateliê responde em até 2 dias úteis.',
   newsletterJoined: 'Obrigada! Você vai receber as novidades do ateliê.',
   pieceCount: (count: number) => pluralize(count, 'pecinha', 'pecinhas'),

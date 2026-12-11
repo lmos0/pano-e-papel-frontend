@@ -332,8 +332,22 @@ h1, h2, h3 { font-family: var(--titulo); font-weight: 500; margin: 0; font-varia
 
 /* ---------- instagram ---------- */
 .insta-grade { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; }
-.insta-grade .polaroid { padding: 10px 10px 40px; transition: rotate .3s, translate .3s; }
-.insta-grade .polaroid > .mao { font-size: 1.25rem; }
+.insta-grade .polaroid { padding: 10px 10px 8px; transition: rotate .3s, translate .3s; container-type: inline-size; }
+/* A foto enviada pelo admin pode ter qualquer proporção: aparece inteira, sem corte, num quadro quadrado. */
+.insta-grade .polaroid-foto {
+  aspect-ratio: 1; height: auto; object-fit: contain;
+  background: color-mix(in srgb, var(--kraft) 35%, var(--papel));
+}
+/*
+ * A fonte acompanha a largura da polaroide, então a legenda (até 40 caracteres) cabe em três linhas em qualquer
+ * tela. O corte em três linhas só protege posts antigos, cadastrados quando o limite era maior.
+ */
+.insta-grade .polaroid > .mao {
+  position: static; display: -webkit-box; -webkit-box-orient: vertical; -webkit-box-pack: center; -webkit-line-clamp: 3;
+  overflow: hidden;
+  min-height: 3.75em; margin-top: 8px; font-size: clamp(1rem, 15cqi, 1.35rem); line-height: 1.25;
+  overflow-wrap: anywhere;
+}
 .insta-grade .polaroid::before { width: 64px; height: 20px; top: -10px; }
 .insta-grade .polaroid:nth-child(odd) { rotate: -3deg; }
 .insta-grade .polaroid:nth-child(even) { rotate: 2.5deg; translate: 0 14px; }

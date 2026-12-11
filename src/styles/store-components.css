@@ -71,6 +71,12 @@ body.pp-travado { overflow: hidden; }
 .sacola-rodape { padding: 20px 24px 24px; border-top: 1px solid var(--pp-linha); background: var(--pp-superficie); }
 .sacola-linha { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.05rem; }
 .sacola-nota { font-size: .78rem; color: var(--pp-suave); line-height: 1.5; margin: 8px 0 16px; }
+/* Ateliê fechado para pedidos: um aviso, não um erro de campo, então tem respiro próprio. */
+.sacola-aviso {
+  margin: 14px 0 18px; padding: 10px 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--pp-destaque) 55%, transparent); border-radius: var(--pp-raio);
+  background: var(--pp-fundo); color: var(--pp-destaque); font-size: .82rem; line-height: 1.5;
+}
 
 /* ---------- botões base ---------- */
 .btn-bloco { width: 100%; }
@@ -114,7 +120,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   opacity: 0; pointer-events: none; visibility: hidden;
   transition: opacity .3s var(--pp-ease), visibility .3s;
 }
-.pp-modal-aberto .pp-modal { opacity: 1; pointer-events: auto; visibility: visible; }
+.pp-modal-aberto .pp-modal:not([aria-hidden="true"]) { opacity: 1; pointer-events: auto; visibility: visible; }
 .pp-modal-caixa {
   position: relative; width: min(920px, 100%); max-height: calc(100vh - 40px); overflow-y: auto;
   background: var(--pp-fundo); color: var(--pp-tinta);
@@ -191,3 +197,86 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* ---------- erros ---------- */
 .campo-erro { margin: -10px 0 18px; color: var(--pp-destaque); font-size: .8rem; }
 .erro-geral { display: grid; place-items: center; gap: 16px; min-height: 60vh; padding: 32px; text-align: center; }
+
+/* ---------- fotos reais do catálogo e instagram ---------- */
+.card-foto,
+.sacola-foto,
+.pp-modal-foto,
+.polaroid-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--pp-raio);
+}
+
+/* ---------- aviso de loja pausada ---------- */
+/* Fica entre os selos (sem espaço embaixo) e a loja (que já abre com bastante espaço em cima). */
+.loja-aviso {
+  position: relative;
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 2 * var(--margem)));
+  margin: clamp(36px, 5vw, 56px) auto 0;
+  padding: 20px 24px 18px;
+  border: 1.5px dashed color-mix(in srgb, var(--pp-destaque) 45%, transparent);
+  border-radius: var(--pp-raio);
+  background: color-mix(in srgb, var(--mostarda) 14%, var(--papel));
+  box-shadow: 0 16px 34px -26px rgba(60, 40, 20, .55);
+  text-align: center;
+  font-size: 1rem;
+  color: var(--pp-tinta);
+}
+/* A fita adesiva das polaroides: o aviso parece um bilhete preso na página. */
+.loja-aviso::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 88px; height: 22px; translate: -50% 0; rotate: -3deg;
+  background: color-mix(in srgb, var(--rosa) 85%, transparent);
+  clip-path: polygon(0 10%, 4% 0, 96% 6%, 100% 0, 98% 50%, 100% 100%, 95% 94%, 3% 100%, 0 90%, 2% 50%);
+}
+.loja-aviso-rotulo { font: 600 1.45rem/1.1 var(--mao); color: var(--pp-destaque); }
+.loja-aviso .loja-aviso-rotulo { margin: 0 0 4px; }
+.loja-aviso p { margin: 0; }
+
+/* ---------- checkout modal ---------- */
+.checkout-caixa { width: min(680px, 100%); }
+.checkout-corpo { padding: 36px 34px 32px; }
+.checkout-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.checkout-cep label { color: var(--pp-suave); }
+.checkout-cep-linha { display: flex; gap: 8px; align-items: stretch; }
+.checkout-cep-linha input { flex: 1; min-width: 0; }
+/* Sempre no DOM para o anúncio funcionar; vazio, não ocupa espaço. */
+.checkout-cep-aviso:empty { margin: 0; }
+.checkout-frete-lista {
+  border: 1px solid var(--pp-linha);
+  border-radius: var(--pp-raio);
+  padding: 12px 14px;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 10px;
+}
+.checkout-frete-lista legend { padding: 0 6px; font-size: .82rem; color: var(--pp-suave); }
+.checkout-frete-opcao {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--pp-raio);
+  background: var(--pp-superficie);
+  cursor: pointer;
+}
+.checkout-frete-info { display: grid; gap: 2px; font-size: .88rem; }
+.checkout-frete-info small { color: var(--pp-suave); font-size: .78rem; }
+.checkout-resumo {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 4px 0 18px;
+  border-radius: var(--pp-raio);
+  background: var(--pp-superficie);
+}
+.checkout-total { padding-top: 8px; border-top: 1px solid var(--pp-linha); }
+
+@media (max-width: 720px) {
+  .checkout-corpo { padding: 26px 20px 28px; }
+  .checkout-grade { grid-template-columns: 1fr; }
+}

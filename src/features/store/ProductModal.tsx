@@ -10,7 +10,12 @@ interface ProductModalProps {
   /** Changes on every opening, so the form starts empty each time. */
   readonly formKey: number;
   readonly onClose: () => void;
-  readonly onSubmit: (product: Product, quantity: number, note: string) => void;
+  readonly onSubmit: (
+    product: Product,
+    quantity: number,
+    note: string,
+    customization?: Readonly<Record<string, string>>,
+  ) => void;
 }
 
 export function ProductModal({
@@ -22,6 +27,8 @@ export function ProductModal({
   onSubmit,
 }: ProductModalProps) {
   const titleId = useId();
+  const photoUrl = product?.photoUrl ?? '';
+  const hasPhoto = photoUrl !== '';
 
   function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
     if (event.target === event.currentTarget) onClose();
@@ -43,7 +50,11 @@ export function ProductModal({
         {product !== null && (
           <div className="pp-modal-grid">
             <div className="pp-modal-media" style={{ '--tom': product.tone }}>
-              <Illustration name={product.illustration} />
+              {hasPhoto ? (
+                <img src={photoUrl} alt={product.name} className="pp-modal-foto" />
+              ) : (
+                <Illustration name={product.illustration} />
+              )}
             </div>
             <ProductForm
               key={formKey}

@@ -10,6 +10,8 @@ interface CartDrawerProps {
   readonly isOpen: boolean;
   readonly lines: readonly CartLine[];
   readonly subtotal: Cents;
+  readonly isStoreAcceptingOrders?: boolean;
+  readonly pausedMessage?: string;
   readonly findProduct: (productId: ProductId) => Product | undefined;
   readonly onClose: () => void;
   readonly onQuantityChange: (lineKey: string, delta: number) => void;
@@ -21,6 +23,8 @@ export function CartDrawer({
   isOpen,
   lines,
   subtotal,
+  isStoreAcceptingOrders = true,
+  pausedMessage = '',
   findProduct,
   onClose,
   onQuantityChange,
@@ -74,14 +78,20 @@ export function CartDrawer({
           <span>Subtotal</span>
           <strong>{formatMoney(subtotal)}</strong>
         </div>
-        <p className="sacola-nota">
-          Frete e prazo calculados no checkout. Peças personalizadas entram em produção após a confirmação do
-          pedido.
-        </p>
+        {!isStoreAcceptingOrders && pausedMessage !== '' ? (
+          <p className="sacola-aviso" role="status">
+            {pausedMessage}
+          </p>
+        ) : (
+          <p className="sacola-nota">
+            Frete e prazo calculados no checkout. Peças personalizadas entram em produção após a confirmação
+            do pedido.
+          </p>
+        )}
         <button
           type="button"
           className="btn btn-primario btn-bloco"
-          disabled={lines.length === 0}
+          disabled={lines.length === 0 || !isStoreAcceptingOrders}
           onClick={onCheckout}
         >
           {STORE_COPY.checkout}

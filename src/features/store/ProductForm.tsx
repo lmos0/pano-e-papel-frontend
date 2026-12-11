@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import { clampQuantity, MIN_LINE_QUANTITY } from '../../domain/cart';
 import { isCustomizable, type Product } from '../../domain/catalog';
+import type { CustomField } from '../../domain/customFields';
 import { formatMoney } from '../../domain/money';
 
 const MAX_NOTE_LENGTH = 120;
@@ -9,31 +10,176 @@ interface ProductFormProps {
   readonly product: Product;
   readonly categoryName: string;
   readonly titleId: string;
-  readonly onSubmit: (product: Product, quantity: number, note: string) => void;
+  readonly onSubmit: (
+    product: Product,
+    quantity: number,
+    note: string,
+    customization?: Readonly<Record<string, string>>,
+  ) => void;
+}
+
+function resolveFields(product: Product): readonly CustomField[] {
+  if (product.customFields !== undefined && product.customFields.length > 0) {
+    return product.customFields;
+  }
+  if (product.personalizationPrompt === null) return [];
+  return [
+    {
+      id: 'personalizacao',
+      key: 'personalizacao',
+      label: product.personalizationPrompt,
+      type: 'text',
+      isRequired: true,
+      maxLength: MAX_NOTE_LENGTH,
+      options: [],
+      placeholder: 'Escreva aqui',
+    },
+  ];
+}
+
+function fieldKeyOf(field: CustomField): string {
+  return field.key !== undefined && field.key !== '' ? field.key : field.id;
+}
+
+interface CustomFieldControlProps {
+  readonly field: CustomField;
+  readonly value: string;
+  readonly isInvalid: boolean;
+  readonly errorId: string;
+  readonly inputRef?: RefObject<HTMLInputElement | null>;
+  readonly onChange: (nextValue: string) => void;
+}
+
+function CustomFieldControl({
+  field,
+  value,
+  isInvalid,
+  errorId,
+  inputRef,
+  onChange,
+}: CustomFieldControlProps) {
+  const placeholder = field.placeholder !== '' ? field.placeholder : 'Escreva aqui';
+  const maxLength = field.maxLength ?? MAX_NOTE_LENGTH;
+
+  if (field.type === 'select') {
+    return (
+      <select
+        name={fieldKeyOf(field)}
+        required={field.isRequired}
+        value={value}
+        aria-invalid={isInvalid}
+        aria-describedby={isInvalid ? errorId : undefined}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      >
+        <option value="">Escolha uma opção</option>
+        {field.options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  if (field.type === 'textarea') {
+    return (
+      <textarea
+        name={fieldKeyOf(field)}
+        required={field.isRequired}
+        maxLength={maxLength}
+        rows={3}
+        placeholder={placeholder}
+        value={value}
+        aria-invalid={isInvalid}
+        aria-describedby={isInvalid ? errorId : undefined}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
+    );
+  }
+
+  return (
+    <input
+      ref={inputRef}
+      name={fieldKeyOf(field)}
+      required={field.isRequired}
+      maxLength={maxLength}
+      autoComplete="off"
+      placeholder={placeholder}
+      value={value}
+      aria-invalid={isInvalid}
+      aria-describedby={isInvalid ? errorId : undefined}
+      onChange={(event) => {
+        onChange(event.target.value);
+      }}
+    />
+  );
+}
+
+function buildCustomizationPayload(
+  fields: readonly CustomField[],
+  values: Readonly<Record<string, string>>,
+): { readonly note: string; readonly customization: Readonly<Record<string, string>> } {
+  const customization: Record<string, string> = {};
+  const parts: string[] = [];
+
+  for (const field of fields) {
+    const key = fieldKeyOf(field);
+    const trimmed = (values[key] ?? '').trim();
+    if (trimmed === '') continue;
+    customization[key] = trimmed;
+    parts.push(fields.length === 1 ? trimmed : `${field.label}: ${trimmed}`);
+  }
+
+  return { note: parts.join(' · '), customization };
 }
 
 export function ProductForm({ product, categoryName, titleId, onSubmit }: ProductFormProps) {
+  const fields = resolveFields(product);
   const [quantity, setQuantity] = useState(MIN_LINE_QUANTITY);
-  const [note, setNote] = useState('');
-  const [hasNoteError, setHasNoteError] = useState(false);
-  const noteInputRef = useRef<HTMLInputElement>(null);
+  const [values, setValues] = useState<Readonly<Record<string, string>>>({});
+  const [hasError, setHasError] = useState(false);
+  const firstInputRef = useRef<HTMLInputElement>(null);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
-  const noteErrorId = useId();
-  const needsNote = isCustomizable(product);
+  const errorId = useId();
+  const needsCustomization = isCustomizable(product);
+  const isOutOfStock = product.stock === 0;
 
   useEffect(() => {
-    (noteInputRef.current ?? submitButtonRef.current)?.focus();
+    (firstInputRef.current ?? submitButtonRef.current)?.focus();
   }, []);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (needsNote && note.trim() === '') {
-      setHasNoteError(true);
-      noteInputRef.current?.focus();
+    const missingRequired = fields.some(
+      (field) => field.isRequired && (values[fieldKeyOf(field)] ?? '').trim() === '',
+    );
+    if (missingRequired) {
+      setHasError(true);
+      firstInputRef.current?.focus();
       return;
     }
-    onSubmit(product, quantity, note);
+
+    if (fields.length === 0) {
+      onSubmit(product, quantity, '');
+      return;
+    }
+
+    const { note, customization } = buildCustomizationPayload(fields, values);
+    onSubmit(product, quantity, note, customization);
   }
+
+  const highlights =
+    product.highlights !== undefined && product.highlights.length > 0
+      ? product.highlights
+      : [
+          'Feito à mão no ateliê',
+          `Produção em até ${product.productionDays} dias úteis`,
+          needsCustomization ? 'Personalizado para a sua festa' : 'Pronta entrega a confirmar',
+        ];
 
   return (
     <form className="pp-modal-info" noValidate onSubmit={handleSubmit}>
@@ -44,32 +190,33 @@ export function ProductForm({ product, categoryName, titleId, onSubmit }: Produc
       <p className="pp-modal-preco">{formatMoney(product.priceCents)}</p>
       <p className="pp-modal-desc">{product.description}</p>
       <ul className="pp-modal-lista">
-        <li>Feito à mão no ateliê</li>
-        <li>Produção em até {product.productionDays} dias úteis</li>
-        <li>{needsNote ? 'Personalizado para a sua festa' : 'Pronta entrega a confirmar'}</li>
+        {highlights.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
       </ul>
-      {needsNote && (
-        <label className="campo">
-          <span>{product.personalizationPrompt}</span>
-          <input
-            ref={noteInputRef}
-            name="note"
-            required
-            maxLength={MAX_NOTE_LENGTH}
-            autoComplete="off"
-            placeholder="Escreva aqui"
-            value={note}
-            aria-invalid={hasNoteError}
-            aria-describedby={hasNoteError ? noteErrorId : undefined}
-            onChange={(event) => {
-              setNote(event.target.value);
-              setHasNoteError(false);
-            }}
-          />
-        </label>
-      )}
-      {hasNoteError && (
-        <p id={noteErrorId} className="campo-erro" role="alert">
+      {fields.map((field, index) => {
+        const key = fieldKeyOf(field);
+        const value = values[key] ?? '';
+        const isInvalid = hasError && field.isRequired && value.trim() === '';
+        return (
+          <label key={field.id} className="campo">
+            <span>{field.label}</span>
+            <CustomFieldControl
+              field={field}
+              value={value}
+              isInvalid={isInvalid}
+              errorId={errorId}
+              {...(index === 0 && field.type === 'text' ? { inputRef: firstInputRef } : {})}
+              onChange={(nextValue) => {
+                setValues((current) => ({ ...current, [key]: nextValue }));
+                setHasError(false);
+              }}
+            />
+          </label>
+        );
+      })}
+      {hasError && (
+        <p id={errorId} className="campo-erro" role="alert">
           Escreva a personalização para continuar.
         </p>
       )}
@@ -95,8 +242,8 @@ export function ProductForm({ product, categoryName, titleId, onSubmit }: Produc
             +
           </button>
         </div>
-        <button ref={submitButtonRef} type="submit" className="btn btn-primario">
-          Adicionar à sacola
+        <button ref={submitButtonRef} type="submit" className="btn btn-primario" disabled={isOutOfStock}>
+          {isOutOfStock ? 'Produto esgotado' : 'Adicionar à sacola'}
         </button>
       </div>
     </form>

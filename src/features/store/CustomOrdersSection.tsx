@@ -1,6 +1,7 @@
 import { SectionHeader } from '../../ui/SectionHeader';
 import { CustomOrderStep } from './CustomOrderStep';
 import { InquiryForm } from './InquiryForm';
+import type { QuoteRequestSubmission } from './ports';
 
 const STEPS = [
   { title: 'Conversa', text: 'Você conta o tema, a data e o que sonhou para a festa.' },
@@ -10,10 +11,11 @@ const STEPS = [
 ] as const;
 
 interface CustomOrdersSectionProps {
+  readonly onSubmitInquiry?: ((input: QuoteRequestSubmission) => Promise<void>) | undefined;
   readonly onInquirySubmitted: () => void;
 }
 
-export function CustomOrdersSection({ onInquirySubmitted }: CustomOrdersSectionProps) {
+export function CustomOrdersSection({ onSubmitInquiry, onInquirySubmitted }: CustomOrdersSectionProps) {
   return (
     <section className="encomendas" id="encomendas">
       <div className="encomendas-in">
@@ -23,7 +25,7 @@ export function CustomOrdersSection({ onInquirySubmitted }: CustomOrdersSectionP
             <CustomOrderStep key={step.title} number={stepIndex + 1} title={step.title} text={step.text} />
           ))}
         </ol>
-        <InquiryForm onSubmitted={onInquirySubmitted} />
+        <InquiryForm onSubmitInquiry={onSubmitInquiry} onSubmitted={onInquirySubmitted} />
       </div>
     </section>
   );

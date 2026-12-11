@@ -10,6 +10,8 @@ export interface CartLine {
   readonly productId: ProductId;
   readonly quantity: number;
   readonly note: string;
+  /** Structured key→value customization map sent to the backend checkout. */
+  readonly customization?: Readonly<Record<string, string>>;
 }
 
 export type Cart = readonly CartLine[];
@@ -22,11 +24,22 @@ function lineKey(productId: ProductId, note: string): string {
   return `${productId}|${note}`;
 }
 
-export function addToCart(cart: Cart, productId: ProductId, quantity: number, note: string): Cart {
-  const key = lineKey(productId, note.trim());
+export function addToCart(
+  cart: Cart,
+  productId: ProductId,
+  quantity: number,
+  note: string,
+  customization?: Readonly<Record<string, string>>,
+): Cart {
+  const trimmedNote = note.trim();
+  const key = lineKey(productId, trimmedNote);
   const existing = cart.find((line) => line.key === key);
   if (existing === undefined) {
-    return [...cart, { key, productId, quantity: clampQuantity(quantity), note: note.trim() }];
+    const newLine: CartLine =
+      customization === undefined
+        ? { key, productId, quantity: clampQuantity(quantity), note: trimmedNote }
+        : { key, productId, quantity: clampQuantity(quantity), note: trimmedNote, customization };
+    return [...cart, newLine];
   }
   return cart.map((line) =>
     line.key === key ? { ...line, quantity: clampQuantity(line.quantity + quantity) } : line,

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import type { ProductId } from '../../domain/catalog';
 import { useFocusReturn } from '../../ui/hooks/useFocusReturn';
 
-export type StorePanel = 'none' | 'cart' | 'product';
+export type StorePanel = 'none' | 'cart' | 'product' | 'checkout';
 
 export interface StorePanels {
   readonly openPanel: StorePanel;
@@ -10,8 +10,10 @@ export interface StorePanels {
   readonly selectedProductId: ProductId | null;
   /** Changes on every opening so the product form starts fresh. */
   readonly productOpenCount: number;
+  readonly checkoutOpenCount: number;
   readonly openCart: () => void;
   readonly openProduct: (productId: ProductId) => void;
+  readonly openCheckout: () => void;
   readonly close: () => void;
 }
 
@@ -19,6 +21,7 @@ export function useStorePanels(): StorePanels {
   const [openPanel, setOpenPanel] = useState<StorePanel>('none');
   const [selectedProductId, setSelectedProductId] = useState<ProductId | null>(null);
   const [productOpenCount, setProductOpenCount] = useState(0);
+  const [checkoutOpenCount, setCheckoutOpenCount] = useState(0);
   const focusReturn = useFocusReturn();
 
   const rememberFocusIfClosed = useCallback(() => {
@@ -40,10 +43,25 @@ export function useStorePanels(): StorePanels {
     [rememberFocusIfClosed],
   );
 
+  const openCheckout = useCallback(() => {
+    rememberFocusIfClosed();
+    setCheckoutOpenCount((count) => count + 1);
+    setOpenPanel('checkout');
+  }, [rememberFocusIfClosed]);
+
   const close = useCallback(() => {
     setOpenPanel('none');
     focusReturn.restore();
   }, [focusReturn]);
 
-  return { openPanel, selectedProductId, productOpenCount, openCart, openProduct, close };
+  return {
+    openPanel,
+    selectedProductId,
+    productOpenCount,
+    checkoutOpenCount,
+    openCart,
+    openProduct,
+    openCheckout,
+    close,
+  };
 }

@@ -11,10 +11,16 @@ interface CartLineItemProps {
 }
 
 export function CartLineItem({ line, product, onQuantityChange, onRemove }: CartLineItemProps) {
+  const hasPhoto = product.photoUrl !== undefined && product.photoUrl !== null && product.photoUrl !== '';
+
   return (
     <div className="sacola-item">
       <div className="sacola-thumb" style={{ '--tom': product.tone }}>
-        <Illustration name={product.illustration} />
+        {hasPhoto ? (
+          <img src={product.photoUrl ?? ''} alt={product.name} className="sacola-foto" />
+        ) : (
+          <Illustration name={product.illustration} />
+        )}
       </div>
       <div className="sacola-dados">
         <p className="sacola-nome">{product.name}</p>

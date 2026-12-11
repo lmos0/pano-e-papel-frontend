@@ -10,8 +10,15 @@ interface ProductCardProps {
   readonly onAddRequest: (product: Product) => void;
 }
 
+function hasPhoto(product: Product): boolean {
+  return product.photoUrl !== undefined && product.photoUrl !== null && product.photoUrl !== '';
+}
+
 export function ProductCard({ product, categoryName, onOpen, onAddRequest }: ProductCardProps) {
+  const isOutOfStock = product.stock === 0;
   const actionLabel = isCustomizable(product) ? STORE_COPY.customize : STORE_COPY.addToCart;
+  const badge = isOutOfStock ? 'Esgotado' : product.badge;
+
   return (
     <article className="card card--etiqueta" style={{ '--tom': product.tone }}>
       <button
@@ -22,8 +29,12 @@ export function ProductCard({ product, categoryName, onOpen, onAddRequest }: Pro
           onOpen(product);
         }}
       >
-        <Illustration name={product.illustration} />
-        {product.badge !== null && <span className="card-selo">{product.badge}</span>}
+        {hasPhoto(product) ? (
+          <img src={product.photoUrl ?? ''} alt={product.name} className="card-foto" />
+        ) : (
+          <Illustration name={product.illustration} />
+        )}
+        {badge !== null && <span className="card-selo">{badge}</span>}
       </button>
       <div className="card-info">
         <p className="card-cat">{categoryName}</p>
@@ -42,12 +53,13 @@ export function ProductCard({ product, categoryName, onOpen, onAddRequest }: Pro
       <button
         type="button"
         className="card-add"
+        disabled={isOutOfStock}
         aria-label={`${actionLabel}: ${product.name}`}
         onClick={() => {
           onAddRequest(product);
         }}
       >
-        <span>{actionLabel}</span>
+        <span>{isOutOfStock ? 'Esgotado' : actionLabel}</span>
       </button>
     </article>
   );

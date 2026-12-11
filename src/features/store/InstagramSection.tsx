@@ -1,6 +1,7 @@
 import type { IllustrationName } from '../../domain/illustration';
 import { Illustration } from '../../ui/illustrations/Illustration';
 import { SectionHeader } from '../../ui/SectionHeader';
+import type { StoreInstagramPost } from './ports';
 import { INSTAGRAM_PROFILE_URL } from './storeCopy';
 
 interface InstagramTile {
@@ -9,8 +10,7 @@ interface InstagramTile {
   readonly tone: string;
 }
 
-// Provisional: the posts chosen in the admin panel will come from the API.
-const INSTAGRAM_TILES: readonly InstagramTile[] = [
+const FALLBACK_INSTAGRAM_TILES: readonly InstagramTile[] = [
   { caption: 'pipo, 2 anos', illustration: 'plaquinhas', tone: '#F1EDE5' },
   { caption: 'estrelas', illustration: 'estrela', tone: '#ECEEF1' },
   { caption: 'rafa, 2 anos', illustration: 'tag', tone: '#F3EFE3' },
@@ -19,7 +19,11 @@ const INSTAGRAM_TILES: readonly InstagramTile[] = [
   { caption: 'hector', illustration: 'coroa', tone: '#EFEDE6' },
 ];
 
-export function InstagramSection() {
+interface InstagramSectionProps {
+  readonly posts?: readonly StoreInstagramPost[];
+}
+
+export function InstagramSection({ posts = [] }: InstagramSectionProps) {
   return (
     <section className="secao insta">
       <SectionHeader eyebrow="no instagram">
@@ -28,21 +32,35 @@ export function InstagramSection() {
         </a>
       </SectionHeader>
       <div className="insta-grade">
-        {INSTAGRAM_TILES.map((tile) => (
-          <a
-            key={tile.caption}
-            className="polaroid"
-            href={INSTAGRAM_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-ilu={tile.illustration}
-            style={{ '--tom': tile.tone }}
-            aria-label={`Post no Instagram: ${tile.caption}`}
-          >
-            <Illustration name={tile.illustration} />
-            <span className="mao">{tile.caption}</span>
-          </a>
-        ))}
+        {posts.length > 0
+          ? posts.map((post) => (
+              <a
+                key={post.id}
+                className="polaroid"
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Post no Instagram: ${post.caption}`}
+              >
+                <img src={post.imageUrl} alt={post.caption} className="polaroid-foto" />
+                <span className="mao">{post.caption}</span>
+              </a>
+            ))
+          : FALLBACK_INSTAGRAM_TILES.map((tile) => (
+              <a
+                key={tile.caption}
+                className="polaroid"
+                href={INSTAGRAM_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ilu={tile.illustration}
+                style={{ '--tom': tile.tone }}
+                aria-label={`Post no Instagram: ${tile.caption}`}
+              >
+                <Illustration name={tile.illustration} />
+                <span className="mao">{tile.caption}</span>
+              </a>
+            ))}
       </div>
     </section>
   );

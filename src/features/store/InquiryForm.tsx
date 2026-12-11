@@ -1,19 +1,61 @@
-import type { SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
+import { userErrorMessage } from '../../shared/errors';
 import { classNames } from '../../ui/classNames';
 import { useReveal } from '../../ui/hooks/useReveal';
+import type { QuoteRequestSubmission } from './ports';
+
+const SUBMIT_ERROR_FALLBACK = 'Não foi possível enviar seu pedido de orçamento agora. Tente novamente.';
 
 interface InquiryFormProps {
-  /** Prototype: the form is not sent anywhere yet; the backend will receive it. */
+  readonly onSubmitInquiry?: ((input: QuoteRequestSubmission) => Promise<void>) | undefined;
   readonly onSubmitted: () => void;
 }
 
-export function InquiryForm({ onSubmitted }: InquiryFormProps) {
+function readFormText(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export function InquiryForm({ onSubmitInquiry, onSubmitted }: InquiryFormProps) {
   const reveal = useReveal<HTMLFormElement>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function submitToBackend(
+    form: HTMLFormElement,
+    handler: (input: QuoteRequestSubmission) => Promise<void>,
+  ) {
+    const formData = new FormData(form);
+    const partyDate = readFormText(formData, 'partyDate');
+    const theme = readFormText(formData, 'theme');
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    try {
+      await handler({
+        name: readFormText(formData, 'name'),
+        contact: readFormText(formData, 'contact'),
+        partyDate: partyDate === '' ? null : partyDate,
+        theme: theme === '' ? null : theme,
+        details: readFormText(formData, 'message'),
+      });
+      form.reset();
+      onSubmitted();
+    } catch (error: unknown) {
+      setErrorMessage(userErrorMessage(error, SUBMIT_ERROR_FALLBACK));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    event.currentTarget.reset();
-    onSubmitted();
+    if (isSubmitting) return;
+    if (onSubmitInquiry === undefined) {
+      event.currentTarget.reset();
+      onSubmitted();
+      return;
+    }
+    void submitToBackend(event.currentTarget, onSubmitInquiry);
   }
 
   return (
@@ -52,8 +94,13 @@ export function InquiryForm({ onSubmitted }: InquiryFormProps) {
           ></textarea>
         </label>
       </div>
-      <button className="btn btn-primario" type="submit">
-        Enviar pedido de orçamento
+      {errorMessage !== null && (
+        <p className="campo-erro" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      <button className="btn btn-primario" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Enviando…' : 'Enviar pedido de orçamento'}
       </button>
     </form>
   );

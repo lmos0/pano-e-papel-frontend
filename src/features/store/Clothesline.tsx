@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import type { CategoryId } from '../../domain/catalog';
+import { toCategoryId, type CategoryId } from '../../domain/catalog';
 import type { IllustrationName } from '../../domain/illustration';
 import { Illustration } from '../../ui/illustrations/Illustration';
 import { replayAnimation } from '../../ui/replayAnimation';
@@ -18,7 +18,7 @@ interface ClotheslineTag {
 const CLOTHESLINE_TAGS: readonly ClotheslineTag[] = [
   {
     label: 'toppers',
-    categoryId: 'toppers',
+    categoryId: toCategoryId('toppers'),
     illustration: 'topperNome',
     tone: '#ECEBE8',
     left: '9%',
@@ -28,7 +28,7 @@ const CLOTHESLINE_TAGS: readonly ClotheslineTag[] = [
   },
   {
     label: 'mesa posta',
-    categoryId: 'mesa',
+    categoryId: toCategoryId('mesa'),
     illustration: 'estrela',
     tone: '#ECEEF1',
     left: '28%',
@@ -38,7 +38,7 @@ const CLOTHESLINE_TAGS: readonly ClotheslineTag[] = [
   },
   {
     label: 'tecido',
-    categoryId: 'tecido',
+    categoryId: toCategoryId('tecido'),
     illustration: 'peixe',
     tone: '#ECEFF2',
     left: '50%',
@@ -48,7 +48,7 @@ const CLOTHESLINE_TAGS: readonly ClotheslineTag[] = [
   },
   {
     label: 'decoração',
-    categoryId: 'decoracao',
+    categoryId: toCategoryId('decoracao'),
     illustration: 'flor',
     tone: '#F3EEE6',
     left: '71%',
@@ -58,7 +58,7 @@ const CLOTHESLINE_TAGS: readonly ClotheslineTag[] = [
   },
   {
     label: 'coroas',
-    categoryId: 'decoracao',
+    categoryId: toCategoryId('decoracao'),
     illustration: 'coroa',
     tone: '#EFEDE6',
     left: '90%',
