@@ -8,54 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Karla:wght@400;500;600&family=Caveat:wght@500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css">
 </head>
-<body class="pagina-painel">
-
-  <aside class="lateral" id="lateral" aria-label="Menu do painel">
-    <a class="logo" href="#visao">
-      <span class="logo-tag" aria-hidden="true"></span>
-      <span class="logo-txt">pano<span class="logo-e">e</span>papel</span>
-    </a>
-    <p class="lateral-sub mao">painel do ateliê</p>
-
-    <nav class="lateral-nav">
-      <a href="#visao" data-view="visao"><span class="ico" data-ico="casa"></span>Visão geral</a>
-      <a href="#pedidos" data-view="pedidos"><span class="ico" data-ico="sacola"></span>Pedidos<span class="badge" data-badge="pedidos"></span></a>
-      <a href="#produtos" data-view="produtos"><span class="ico" data-ico="etiqueta"></span>Produtos</a>
-      <a href="#instagram" data-view="instagram"><span class="ico" data-ico="camera"></span>Instagram</a>
-      <a href="#mensagens" data-view="mensagens"><span class="ico" data-ico="carta"></span>Mensagens<span class="badge" data-badge="mensagens"></span></a>
-    </nav>
-
-    <div class="lateral-pe">
-      <a class="lateral-link" href="../index.html" target="_blank" rel="noopener"><span class="ico" data-ico="externo"></span>Ver a loja</a>
-      <button type="button" class="lateral-link" data-acao="restaurar"><span class="ico" data-ico="desfazer"></span>Restaurar dados de exemplo</button>
-      <div class="usuaria">
-        <span class="avatar" aria-hidden="true">PP</span>
-        <span class="usuaria-dados"><strong>Ateliê</strong><small data-usuaria>admin@panoepapel.com.br</small></span>
-        <a class="sair" href="index.html" data-acao="sair" aria-label="Sair"><span class="ico" data-ico="sair"></span></a>
-      </div>
-    </div>
-  </aside>
-
-  <div class="principal">
-    <header class="barra-topo">
-      <button type="button" class="menu-btn" data-acao="menu" aria-controls="lateral" aria-expanded="false" aria-label="Abrir menu">
-        <span></span><span></span><span></span>
-      </button>
-      <h1 data-titulo>Visão geral</h1>
-      <div class="barra-topo-acoes" data-topo-acoes></div>
-    </header>
-    <main class="conteudo" data-view-conteudo tabindex="-1"></main>
-  </div>
-
-  <div class="sombra" data-acao="fechar"></div>
-  <aside class="gaveta" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gaveta-titulo" tabindex="-1"></aside>
-  <div class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-titulo"><div class="modal-caixa"></div></div>
-  <div class="toast" role="status" aria-live="polite"></div>
-
-  <script src="../js/produtos.js"></script>
-  <script src="js/dados.js"></script>
-  <script src="js/admin.js"></script>
+<body>
+  <div id="root"></div>
+  <noscript>O painel precisa de JavaScript para funcionar.</noscript>
+  <script type="module" src="/src/app/adminPanelMain.tsx"></script>
 </body>
 </html>

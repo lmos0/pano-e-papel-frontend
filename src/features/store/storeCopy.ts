@@ -1,0 +1,18 @@
+import { pluralize } from '../../shared/text';
+
+export const STORE_COPY = {
+  addToCart: 'Colocar na sacola',
+  customize: 'Personalizar',
+  cartTitle: 'Sua sacolinha',
+  emptyCart: 'Sua sacolinha ainda está vazia.',
+  checkout: 'Finalizar pedido',
+  allCategories: 'Tudo',
+  addedToCart: 'adicionado à sacola',
+  checkoutPlaceholder: 'Protótipo: aqui entra o checkout (frete, pagamento e confirmação).',
+  inquirySent: 'Mensagem enviada! O ateliê responde em até 2 dias úteis.',
+  newsletterJoined: 'Obrigada! Você vai receber as novidades do ateliê.',
+  pieceCount: (count: number) => pluralize(count, 'pecinha', 'pecinhas'),
+} as const;
+
+export const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ateliepanoepapel/';
+export const TOAST_DURATION_MS = 3200;
