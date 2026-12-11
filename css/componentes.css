@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Pano e Papel — estilos base dos componentes compartilhados
-   (sacola, modal de produto, toast, quantidade). Cada opção ajusta
-   as variáveis --pp-* para aplicar sua própria identidade.
+   Pano e Papel — componentes da loja
+   (sacola, modal de produto, toast, quantidade). A identidade visual
+   é aplicada pelas variáveis --pp-* definidas em style.css.
    ========================================================================== */
 :root {
   --pp-fundo: #fff;
@@ -169,18 +169,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* ---------- contador da sacola ---------- */
 [data-contador].pulou { animation: pp-pulo .5s var(--pp-ease); }
 @keyframes pp-pulo { 40% { transform: scale(1.35); } }
-
-/* ---------- link de volta às opções (só no protótipo) ---------- */
-.pp-voltar {
-  position: fixed; left: 16px; bottom: 16px; z-index: 80;
-  padding: 9px 14px; border-radius: 999px;
-  background: rgba(255, 255, 255, .92); color: #3a3330;
-  border: 1px solid rgba(0, 0, 0, .08);
-  font: 12px/1 system-ui, sans-serif; text-decoration: none;
-  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .25);
-  backdrop-filter: blur(6px);
-}
-.pp-voltar:hover { background: #fff; }
 
 /* ---------- revelar ao rolar ---------- */
 [data-revelar] { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--pp-ease), transform .9s var(--pp-ease); }

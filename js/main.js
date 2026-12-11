@@ -1,6 +1,5 @@
 PanoEPapel.iniciar({
-  chave: 'pp-sacola-etiqueta',
-  opcao: 'Etiqueta',
+  chave: 'pp-sacola',
   cardClass: 'card--etiqueta',
   textos: {
     adicionar: 'Colocar na sacola',
