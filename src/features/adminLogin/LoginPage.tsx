@@ -4,52 +4,65 @@ import { useToast } from '../../ui/hooks/useToast';
 import { Illustration } from '../../ui/illustrations/Illustration';
 import { Logo } from '../../ui/Logo';
 import { Toast } from '../../ui/Toast';
-import { validateLogin, type LoginField } from './loginForm';
+import { LOGIN_CODE_LENGTH, normalizeLoginCode, normalizeLoginEmail } from './loginForm';
 import type { AdminLoginServices } from './ports';
 
-const LOGIN_ERROR_MESSAGE = 'Confira o e-mail e a senha para continuar.';
+const EMAIL_ERROR_MESSAGE = 'Confira o e-mail para continuar.';
+const CODE_ERROR_MESSAGE = `Digite os ${LOGIN_CODE_LENGTH} números do código que chegou no seu e-mail.`;
+
+type LoginStep = { readonly kind: 'email' } | { readonly kind: 'code'; readonly email: string };
 
 interface LoginPageProps {
   readonly services: AdminLoginServices;
 }
 
+/**
+ * RF-36: only authorized e-mails get in, with a one-time code sent by e-mail. In production this
+ * screen is Cloudflare Access's login page with the studio's look; the prototype imitates its two steps.
+ */
 export function LoginPage({ services }: LoginPageProps) {
+  const [step, setStep] = useState<LoginStep>({ kind: 'email' });
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [invalidFields, setInvalidFields] = useState<readonly LoginField[]>([]);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
-  const fieldRefs = { email: emailRef, password: passwordRef } as const;
 
-  function handleForgotPassword() {
-    if (email.trim() === '') {
+  function handleEmailSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalized = normalizeLoginEmail(email);
+    if (normalized === null) {
+      setError(EMAIL_ERROR_MESSAGE);
       emailRef.current?.focus();
-      toast.show('Digite seu e-mail para receber o link de recuperação.');
       return;
     }
-    toast.show('Se o e-mail estiver cadastrado, enviaremos um link para criar uma nova senha.');
+    setError(null);
+    setStep({ kind: 'code', email: normalized });
+    // The code field only exists after this render.
+    requestAnimationFrame(() => codeRef.current?.focus());
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  function handleCodeSubmit(event: SubmitEvent<HTMLFormElement>, signInEmail: string) {
     event.preventDefault();
     if (isSubmitting) return;
-    const validation = validateLogin({ email, password });
-    if (!validation.ok) {
-      setInvalidFields(validation.invalidFields);
-      const [firstInvalid] = validation.invalidFields;
-      if (firstInvalid !== undefined) fieldRefs[firstInvalid].current?.focus();
+    if (normalizeLoginCode(code) === null) {
+      setError(CODE_ERROR_MESSAGE);
+      codeRef.current?.focus();
       return;
     }
-    setInvalidFields([]);
+    setError(null);
     setIsSubmitting(true);
-    services.session.signIn(validation.email);
+    services.session.signIn(signInEmail);
     services.goToPanel();
   }
 
-  const hasError = invalidFields.length > 0;
+  function restartWithAnotherEmail() {
+    setStep({ kind: 'email' });
+    setCode('');
+    setError(null);
+  }
 
   return (
     <div className="pagina-login">
@@ -73,79 +86,95 @@ export function LoginPage({ services }: LoginPageProps) {
           </span>
         </div>
 
-        <form className="login-cartao" noValidate onSubmit={handleSubmit}>
+        <form
+          className="login-cartao"
+          noValidate
+          onSubmit={(event) => {
+            if (step.kind === 'email') handleEmailSubmit(event);
+            else handleCodeSubmit(event, step.email);
+          }}
+        >
           <span className="fita" aria-hidden="true"></span>
           <Logo href={services.storeUrl} aria-label="Voltar para a loja" />
           <p className="mao login-ola">bem-vinda de volta ♡</p>
           <h1>Painel do ateliê</h1>
 
-          <div className="login-erro" role="alert" hidden={!hasError}>
-            {hasError ? LOGIN_ERROR_MESSAGE : ''}
+          <div className="login-erro" role="alert" hidden={error === null}>
+            {error ?? ''}
           </div>
 
-          <label className={classNames('campo', invalidFields.includes('email') && 'invalido')}>
-            <span>E-mail</span>
-            <input
-              ref={emailRef}
-              type="email"
-              name="email"
-              autoComplete="username"
-              required
-              placeholder="voce@panoepapel.com.br"
-              value={email}
-              aria-invalid={invalidFields.includes('email')}
-              onChange={(event) => {
-                setEmail(event.target.value);
-              }}
-            />
-          </label>
-          <label className={classNames('campo', invalidFields.includes('password') && 'invalido')}>
-            <span>Senha</span>
-            <span className="campo-senha">
-              <input
-                ref={passwordRef}
-                type={isPasswordVisible ? 'text' : 'password'}
-                name="password"
-                autoComplete="current-password"
-                required
-                placeholder="••••••••"
-                value={password}
-                aria-invalid={invalidFields.includes('password')}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                }}
-              />
-              <button
-                type="button"
-                className="ver-senha"
-                aria-label={isPasswordVisible ? 'Esconder senha' : 'Mostrar senha'}
-                onClick={() => {
-                  setIsPasswordVisible((isVisible) => !isVisible);
-                }}
-              >
-                {isPasswordVisible ? 'esconder' : 'mostrar'}
+          {step.kind === 'email' ? (
+            <>
+              <p className="login-passo">Entre com o e-mail do ateliê. Enviaremos um código de acesso.</p>
+              <label className={classNames('campo', error !== null && 'invalido')}>
+                <span>E-mail</span>
+                <input
+                  ref={emailRef}
+                  type="email"
+                  name="email"
+                  autoComplete="username"
+                  required
+                  placeholder="voce@panoepapel.com.br"
+                  value={email}
+                  aria-invalid={error !== null}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                  }}
+                />
+              </label>
+              <button className="btn btn-primario btn-bloco" type="submit">
+                Enviar código
               </button>
-            </span>
-          </label>
+            </>
+          ) : (
+            <>
+              <p className="login-passo">
+                Se <strong>{step.email}</strong> tiver acesso ao painel, um código de {LOGIN_CODE_LENGTH}{' '}
+                números chega em instantes.
+              </p>
+              <label className={classNames('campo', error !== null && 'invalido')}>
+                <span>Código de acesso</span>
+                <input
+                  ref={codeRef}
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  required
+                  placeholder="000000"
+                  value={code}
+                  aria-invalid={error !== null}
+                  onChange={(event) => {
+                    setCode(event.target.value);
+                  }}
+                />
+              </label>
+              <button
+                className={classNames('btn btn-primario btn-bloco', isSubmitting && 'carregando')}
+                type="submit"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Entrando…' : 'Entrar'}
+              </button>
+              <div className="login-linha">
+                <button type="button" className="link" onClick={restartWithAnotherEmail}>
+                  Usar outro e-mail
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    toast.show('Enviamos um novo código. Ele vale por alguns minutos.');
+                  }}
+                >
+                  Reenviar código
+                </button>
+              </div>
+            </>
+          )}
 
-          <div className="login-linha">
-            <label className="check">
-              <input type="checkbox" name="remember" defaultChecked /> <span>Manter conectada</span>
-            </label>
-            <button type="button" className="link" onClick={handleForgotPassword}>
-              Esqueci a senha
-            </button>
-          </div>
-
-          <button
-            className={classNames('btn btn-primario btn-bloco', isSubmitting && 'carregando')}
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Entrando…' : 'Entrar'}
-          </button>
-
-          <p className="login-nota">Protótipo: qualquer e-mail e senha entram.</p>
+          <p className="login-nota">
+            Protótipo: qualquer e-mail recebe acesso e qualquer código de {LOGIN_CODE_LENGTH} números vale.
+          </p>
         </form>
 
         <p className="login-rodape">

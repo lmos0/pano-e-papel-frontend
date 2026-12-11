@@ -10,23 +10,37 @@ function renderLogin() {
 }
 
 describe('admin login', () => {
-  it('points out the invalid fields and does not sign in', async () => {
+  it('points out an invalid e-mail and does not ask for a code', async () => {
     const { services, user } = renderLogin();
 
     await user.type(screen.getByLabelText('E-mail'), 'atelie');
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Confira o e-mail e a senha para continuar.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Confira o e-mail para continuar.');
     expect(screen.getByLabelText('E-mail')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('E-mail')).toHaveFocus();
+    expect(screen.queryByLabelText('Código de acesso')).not.toBeInTheDocument();
     expect(services.session.signIn).not.toHaveBeenCalled();
   });
 
-  it('signs in once and goes to the panel', async () => {
+  it('refuses a code that is not six digits', async () => {
     const { services, user } = renderLogin();
 
     await user.type(screen.getByLabelText('E-mail'), 'atelie@exemplo.com.br');
-    await user.type(screen.getByLabelText('Senha'), 'qualquer');
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+    await user.type(screen.getByLabelText('Código de acesso'), '123');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Digite os 6 números do código');
+    expect(services.session.signIn).not.toHaveBeenCalled();
+  });
+
+  it('signs in once with the code and goes to the panel', async () => {
+    const { services, user } = renderLogin();
+
+    await user.type(screen.getByLabelText('E-mail'), ' Atelie@Exemplo.com.br ');
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+    expect(screen.getByText('atelie@exemplo.com.br')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Código de acesso'), '123 456');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(services.session.signIn).toHaveBeenCalledWith('atelie@exemplo.com.br');
