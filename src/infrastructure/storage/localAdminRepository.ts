@@ -1,22 +1,32 @@
 import { toAdminProduct } from '../../domain/adminProduct';
 import type { Catalog } from '../../domain/catalog';
+import { DEFAULT_STORE_SETTINGS } from '../../domain/storeSettings';
 import type { AdminData } from '../../features/admin/adminData';
 import type { AdminRepository } from '../../features/admin/ports';
 import { err, ok } from '../../shared/result';
 import { logger } from '../logger';
-import { SAMPLE_INSTAGRAM_POSTS, SAMPLE_MESSAGES, SAMPLE_ORDERS } from '../seed/adminSamples';
+import {
+  SAMPLE_INSTAGRAM_POSTS,
+  SAMPLE_MESSAGES,
+  SAMPLE_ORDERS,
+  SAMPLE_PRICE_ADJUSTMENTS,
+} from '../seed/adminSamples';
 import type { KeyValueStore } from './browserStorage';
-import { adminDataSchema } from './storedDataSchemas';
+import { decode } from './decoders';
+import { adminDataDecoder } from './storedDataDecoders';
 
-const ADMIN_STORAGE_KEY = 'pp-admin-v2';
+// Bumped whenever the shape changes, so older prototype data starts over from the samples.
+const ADMIN_STORAGE_KEY = 'pp-admin-v3';
 
 export function createSampleAdminData(catalog: Catalog): AdminData {
   return {
+    categories: catalog.categories,
     products: catalog.products.map(toAdminProduct),
+    priceAdjustments: SAMPLE_PRICE_ADJUSTMENTS,
     orders: SAMPLE_ORDERS,
     messages: SAMPLE_MESSAGES,
     instagramPosts: SAMPLE_INSTAGRAM_POSTS,
-    instagramSyncedAt: null,
+    settings: DEFAULT_STORE_SETTINGS,
   };
 }
 
@@ -26,9 +36,9 @@ export function createLocalAdminRepository(store: KeyValueStore, catalog: Catalo
     load() {
       const stored = store.read(ADMIN_STORAGE_KEY);
       if (stored === null) return createSampleAdminData(catalog);
-      const parsed = adminDataSchema.safeParse(stored);
-      if (parsed.success) return parsed.data;
-      logger.warn('stored_admin_data_discarded', { issueCount: parsed.error.issues.length });
+      const decoded = decode(adminDataDecoder, stored);
+      if (decoded.ok) return decoded.value;
+      logger.warn('stored_admin_data_discarded', { invalidPath: decoded.error });
       return createSampleAdminData(catalog);
     },
     save(data) {
