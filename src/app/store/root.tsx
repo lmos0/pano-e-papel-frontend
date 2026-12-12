@@ -56,6 +56,18 @@ export default function StoreApp() {
   return <Outlet />;
 }
 
+/**
+ * The body of the SPA fallback page (__spa-fallback.html), which the CDN serves for pages that
+ * are not pre-rendered (/pedido/*, /meus-pedidos) until the browser renders them.
+ */
+export function HydrateFallback() {
+  return (
+    <main className="erro-geral" aria-busy="true">
+      <p>Carregando…</p>
+    </main>
+  );
+}
+
 /** An address that does not exist is not a failure: say so and offer the way back. */
 function PageNotFound() {
   return (

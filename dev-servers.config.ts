@@ -57,3 +57,23 @@ export function sendStoreToItsServer(): Plugin {
     return ADMIN_WITHOUT_SLASH_PATTERN.test(path) ? withAdminSlash(path) : null;
   });
 }
+
+/** Store pages rendered only in the browser; the CDN answers them with the SPA fallback (public/_redirects). */
+const CLIENT_RENDERED_PATH_PATTERN = /^\/(pedido\/[^/?]+|meus-pedidos\/?)(\?|$)/;
+const SPA_FALLBACK_PATH = '/__spa-fallback.html';
+
+/**
+ * `npm run preview` serves dist/client like the CDN does: the client-rendered pages get the SPA
+ * fallback instead of the pre-rendered home page.
+ */
+export function serveSpaFallbackInPreview(): Plugin {
+  return {
+    name: 'serve-spa-fallback-in-preview',
+    configurePreviewServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        if (CLIENT_RENDERED_PATH_PATTERN.test(request.url ?? '/')) request.url = SPA_FALLBACK_PATH;
+        next();
+      });
+    },
+  };
+}
