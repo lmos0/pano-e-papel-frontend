@@ -1,0 +1,6 @@
+# Cloudflare Pages: pages that are not pre-rendered (their content belongs to each customer) get
+# the SPA fallback, and React Router renders them in the browser. Keep in step with
+# src/app/store/routes.ts and CLIENT_RENDERED_PATH_PATTERN in dev-servers.config.ts.
+/pedido/*       /__spa-fallback.html  200
+/meus-pedidos   /__spa-fallback.html  200
+/meus-pedidos/  /__spa-fallback.html  200
