@@ -187,14 +187,7 @@ function StoreContent({ copyrightYear }: StoreContentProps) {
         />
         <InstagramSection posts={instagramPosts} />
       </main>
-      <SiteFooter
-        categories={catalog.categories}
-        year={copyrightYear}
-        onCategorySelect={showCategory}
-        onNewsletterSubmitted={() => {
-          toast.show(plainToast(STORE_COPY.newsletterJoined));
-        }}
-      />
+      <SiteFooter categories={catalog.categories} year={copyrightYear} onCategorySelect={showCategory} />
 
       <div className="pp-overlay" role="presentation" onClick={panels.close}></div>
       <CartDrawer

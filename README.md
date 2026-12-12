@@ -12,8 +12,13 @@ Requer Node 20.19+ (ou 22.12+).
 
 ```sh
 npm install
-npm run dev    # loja em http://localhost:5173 e painel em http://localhost:5173/admin/
+cp .env.example .env.local   # aponta para a API local (opcional, veja abaixo)
+npm run dev                  # loja em http://localhost:5173 e painel em http://localhost:5173/admin/
 ```
+
+A API é o projeto `panoepapel-backend`, que roda à parte (por padrão em `http://localhost:3000`).
+Sem ela no ar, a loja e o painel abrem, mas tudo que depende do servidor falha (veja
+[Com e sem backend](#com-e-sem-backend)).
 
 Loja e painel são builds separados (RNF-17), então o `npm run dev` sobe dois servidores: a loja
 na porta 5173 e o painel na 5174. Cada um redireciona as páginas do outro, como no site
@@ -42,8 +47,9 @@ React 19 + TypeScript (modo estrito) + Vite + React Router v7 (RNF-49).
   hidratação, para o HTML e o primeiro render do cliente serem iguais.
 - **Painel:** build separado (`vite.admin.config.ts`, RNF-17); nenhum código dele entra no
   bundle da loja.
-- **Dependências de runtime:** só `react`, `react-dom` e `react-router` (RNF-52). Dados que vêm
-  do navegador passam por decodificadores próprios (`src/infrastructure/storage/decoders.ts`).
+- **Dependências de runtime:** só `react`, `react-dom` e `react-router` (RNF-52). Respostas da API
+  e dados guardados no navegador passam por decodificadores próprios
+  (`src/infrastructure/storage/decoders.ts`) antes de chegar às telas.
 - Estado em `useState`/`useReducer`, sem gerenciador de estado. Padrões de código em `AGENTS.md`;
   requisitos e modelo de dados em `docs/`.
 
@@ -55,6 +61,7 @@ vite.admin.config.ts      build do painel
 dev-servers.config.ts     portas e redirecionamentos dos servidores de desenvolvimento
 scripts/dev.mjs           sobe os dois servidores de desenvolvimento juntos
 admin/index.html, admin/painel.html   páginas do painel (pontos de entrada do Vite)
+public/                   favicons da loja e do painel (public/admin/)
 
 src/app/store/       loja: root.tsx (layout HTML), routes.ts, routes/, entradas cliente/servidor
 src/app/admin/       login e painel: montagem das páginas, Error Boundary
@@ -65,8 +72,10 @@ src/features/store/       loja: vitrine, filtros, personalização, sacola
 src/features/adminLogin/  login do painel
 src/features/admin/       painel: visão geral, pedidos, produtos, categorias, instagram,
                           mensagens, configurações
-src/infrastructure/  localStorage/sessionStorage (validados na leitura), leitura de fotos,
-                     logger, dados de exemplo (seed/)
+src/infrastructure/  http/: cliente da API, gateways da loja e do painel, upload de fotos (R2),
+                     busca de endereço pelo CEP (ViaCEP); storage/: localStorage e
+                     sessionStorage validados na leitura; leitura de fotos, logger,
+                     dados de exemplo (seed/)
 src/ui/              componentes visuais reutilizáveis: ilustrações, ícones, logo, hooks
 src/shared/          utilitários pequenos (Result, Brand, erros, texto)
 src/styles/          CSS da identidade Etiqueta (loja e painel)
@@ -76,15 +85,38 @@ As camadas só dependem "para dentro" (o ESLint bloqueia, por exemplo, `domain/`
 ou `features/` importando `infrastructure/`). Os componentes falam com portas (`ports.ts`), e as
 implementações reais são ligadas em `src/app/`.
 
-## Painel /admin (protótipo visual)
-Abra `/admin/`. O login imita o código por e-mail do Cloudflare Access: qualquer e-mail
-válido e qualquer código de 6 números entram. As alterações ficam salvas no `localStorage`
-do navegador só para demonstração ("Restaurar dados de exemplo" volta ao estado inicial).
-Os pontos que viram chamadas de API estão marcados com `// API:` em `src/features/admin/`;
-ações que dependem de serviços externos (envio no Melhor Envio, planilha, impressão) só
-mostram um aviso de protótipo. Autenticação, permissões e upload de fotos serão definidos
-junto com o backend.
+## Com e sem backend
+O endereço da API vem de `VITE_API_BASE_URL` (`.env.local`; modelo em `.env.example`). Em
+desenvolvimento, sem a variável, o site usa `http://localhost:3000`. Num build de produção sem
+a variável, o site fica em **modo demonstração**.
+
+| | Com a API | Modo demonstração (sem API) |
+|---|---|---|
+| **Catálogo e Instagram** | vêm do backend; até ele responder, a loja mostra o catálogo embutido e não deixa comprar | catálogo embutido (`src/infrastructure/seed/`) |
+| **Sacola** | `localStorage`; itens que saíram do catálogo são descartados | `localStorage` |
+| **Checkout** | frete pelo backend, endereço preenchido pelo CEP (ViaCEP), pagamento na AbacatePay | só um aviso de protótipo |
+| **Formulário de encomenda** | envia o pedido de orçamento ao backend | simulado |
+| **Painel** | dados do backend, atualizados sozinhos a cada minuto e ao voltar para a aba; fotos enviadas para o R2 | dados de exemplo no `localStorage` ("Restaurar dados de exemplo" volta ao início) |
+
+**Login do painel:** a tela de `/admin/` ainda é a do protótipo (qualquer e-mail válido e
+qualquer código de 6 números entram). Quem protege o painel de verdade é o backend: em
+produção, pelo Cloudflare Access; em desenvolvimento, o backend pode liberar o acesso com
+`DEV_AUTH_BYPASS_EMAIL`.
+
+**E-mails** (pedido recebido, pagamento confirmado, em produção, enviado com rastreio, avisos
+ao ateliê) são enviados pelo backend, pelo Resend. Sem domínio verificado, o remetente de
+teste do Resend só entrega para o e-mail dono da conta.
 
 ## Status
 - Conteúdo provisório: ilustrações no lugar das fotos; textos, preços e prazos de exemplo.
-- Checkout, formulário de encomenda e newsletter ainda simulados (não enviam nada).
+- Fluxo de compra funcionando com o backend: sacola → frete → pagamento (AbacatePay) →
+  painel (produção, envio com código de rastreio) → e-mails.
+- Ainda sem as páginas da cliente para acompanhar o pedido e ver seus pedidos (`/pedido/:id` e
+  `/meus-pedidos`): os botões dos e-mails apontam para elas
+  ([issue #1](../../issues/1)).
+- Cancelamento e devolução: o backend e o painel já tratam, mas a cliente ainda não tem onde
+  pedir (depende das páginas acima).
+- Preço promocional: aparece só no painel; a loja e o pedido usam o preço normal.
+- Proteção anti-robô (Turnstile) do formulário de encomenda: o backend verifica quando
+  `TURNSTILE_SECRET_KEY` está configurada, mas o site ainda não tem o widget. Não configure a
+  chave antes disso, ou o formulário passa a recusar todos os envios.

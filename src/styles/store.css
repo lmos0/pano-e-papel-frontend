@@ -362,9 +362,6 @@ h1, h2, h3 { font-family: var(--titulo); font-weight: 500; margin: 0; font-varia
 .rodape h3 { font: 600 1.6rem/1 var(--mao); color: var(--vermelho); margin-bottom: 14px; }
 .rodape-in > div > a:not(.logo) { display: block; text-decoration: none; color: var(--suave); padding: 3px 0; font-size: .94rem; }
 .rodape-in > div > a:not(.logo):hover { color: var(--tinta); }
-.news { display: flex; max-width: 340px; border-bottom: 1.5px solid var(--tinta); }
-.news input { flex: 1; min-width: 0; border: 0; background: none; padding: 10px 0; font: inherit; font-size: .92rem; color: var(--tinta); outline: none; }
-.news button { border: 0; background: none; cursor: pointer; font-size: 1.3rem; color: var(--tinta); }
 .rodape-fim { max-width: var(--largura); margin: 56px auto 0; text-align: center; font: 500 1.3rem var(--mao); color: var(--suave); }
 
 /* ---------- responsivo ---------- */

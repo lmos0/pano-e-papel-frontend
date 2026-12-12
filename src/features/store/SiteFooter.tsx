@@ -1,23 +1,20 @@
 import type { Category, CategoryId } from '../../domain/catalog';
 import { Logo } from '../../ui/Logo';
-import { NewsletterForm } from './NewsletterForm';
 import { INSTAGRAM_PROFILE_URL } from './storeCopy';
 
 interface SiteFooterProps {
   readonly categories: readonly Category[];
   readonly year: number;
   readonly onCategorySelect: (categoryId: CategoryId) => void;
-  readonly onNewsletterSubmitted: () => void;
 }
 
-export function SiteFooter({ categories, year, onCategorySelect, onNewsletterSubmitted }: SiteFooterProps) {
+export function SiteFooter({ categories, year, onCategorySelect }: SiteFooterProps) {
   return (
     <footer className="rodape">
       <div className="rodape-in">
         <div className="rodape-marca">
           <Logo href="#topo" />
           <p>Ateliê de peças feitas à mão para festas e celebrações.</p>
-          <NewsletterForm onSubmitted={onNewsletterSubmitted} />
         </div>
         <div>
           <h3>Loja</h3>
