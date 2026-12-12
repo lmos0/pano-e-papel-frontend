@@ -37,6 +37,9 @@ Se aparecer "Port 5173 (ou 5174) is already in use", feche o servidor antigo e r
 | `npm run preview`   | serve o `dist/client/` gerado (loja em `/`, painel em `/admin/`) |
 
 O que vai para a CDN é só `dist/client/`: HTML pré-renderizado, JS, CSS e o painel em `/admin/`.
+As páginas da cliente (`/pedido/:id` e `/meus-pedidos`) não são pré-renderizadas, porque o
+conteúdo é de cada cliente: o `public/_redirects` manda o Cloudflare Pages entregar o
+`__spa-fallback.html` para elas, e o `npm run preview` faz o mesmo.
 
 ## Stack
 React 19 + TypeScript (modo estrito) + Vite + React Router v7 (RNF-49).
@@ -69,6 +72,7 @@ src/domain/          regras puras: sacola, dinheiro em centavos, pedidos e suas 
                      categorias, personalização, mensagens, vitrine do Instagram,
                      reajuste de preços, capacidade da loja
 src/features/store/       loja: vitrine, filtros, personalização, sacola
+src/features/customer/    área da cliente: página do pedido e "meus pedidos"
 src/features/adminLogin/  login do painel
 src/features/admin/       painel: visão geral, pedidos, produtos, categorias, instagram,
                           mensagens, configurações
@@ -96,6 +100,7 @@ a variável, o site fica em **modo demonstração**.
 | **Sacola** | `localStorage`; itens que saíram do catálogo são descartados | `localStorage` |
 | **Checkout** | frete pelo backend, endereço preenchido pelo CEP (ViaCEP), pagamento na AbacatePay | só um aviso de protótipo |
 | **Formulário de encomenda** | envia o pedido de orçamento ao backend | simulado |
+| **Área da cliente** (`/pedido/:id`, `/meus-pedidos`) | status, rastreio, cancelamento e devolução; link de acesso por e-mail | aviso de que não está disponível |
 | **Painel** | dados do backend, atualizados sozinhos a cada minuto e ao voltar para a aba; fotos enviadas para o R2 | dados de exemplo no `localStorage` ("Restaurar dados de exemplo" volta ao início) |
 
 **Login do painel:** a tela de `/admin/` ainda é a do protótipo (qualquer e-mail válido e
@@ -111,11 +116,11 @@ teste do Resend só entrega para o e-mail dono da conta.
 - Conteúdo provisório: ilustrações no lugar das fotos; textos, preços e prazos de exemplo.
 - Fluxo de compra funcionando com o backend: sacola → frete → pagamento (AbacatePay) →
   painel (produção, envio com código de rastreio) → e-mails.
-- Ainda sem as páginas da cliente para acompanhar o pedido e ver seus pedidos (`/pedido/:id` e
-  `/meus-pedidos`): os botões dos e-mails apontam para elas
-  ([issue #1](../../issues/1)).
-- Cancelamento e devolução: o backend e o painel já tratam, mas a cliente ainda não tem onde
-  pedir (depende das páginas acima).
+- Área da cliente: página do pedido (`/pedido/:id?key=…`, link do e-mail "pedido recebido") com
+  status, previsão de envio, rastreio e pedido de cancelamento ou devolução; "meus pedidos"
+  (`/meus-pedidos`) com link de acesso por e-mail ([issue #1](../../issues/1)).
+- A volta do pagamento (`/pedido/:id?key=…&aguardando=1`, RF-72) abre a página do pedido, mas
+  ainda não fica consultando o status até o pagamento ser confirmado.
 - Preço promocional: aparece só no painel; a loja e o pedido usam o preço normal.
 - Proteção anti-robô (Turnstile) do formulário de encomenda: o backend verifica quando
   `TURNSTILE_SECRET_KEY` está configurada, mas o site ainda não tem o widget. Não configure a
