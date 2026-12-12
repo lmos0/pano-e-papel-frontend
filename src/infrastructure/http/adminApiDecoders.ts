@@ -19,7 +19,6 @@ import {
   type OrderEventSource,
   type OrderItem,
   type OrderRequest,
-  type OrderStatus,
 } from '../../domain/orders';
 import type { PriceAdjustmentRecord, PriceChange } from '../../domain/priceAdjustment';
 import type { StoreSettings } from '../../domain/storeSettings';
@@ -37,34 +36,11 @@ import {
   type Decoder,
 } from '../storage/decoders';
 import { visualFallbackForSlug } from './catalogVisuals';
+import { orderStatusDecoder } from './orderStatusDecoder';
 
 const MAX_CENTS = 100_000_000;
 const MAX_COUNT = 10_000;
 const MAX_WEIGHT = 30_000;
-
-const BACKEND_ORDER_STATUSES = [
-  'pending_payment',
-  'paid',
-  'in_production',
-  'expired',
-  'shipped',
-  'delivered',
-  'canceled',
-  'returned',
-] as const;
-
-type BackendOrderStatus = (typeof BACKEND_ORDER_STATUSES)[number];
-
-const ORDER_STATUS_MAP = {
-  pending_payment: 'pendingPayment',
-  paid: 'paid',
-  in_production: 'inProduction',
-  expired: 'expired',
-  shipped: 'shipped',
-  delivered: 'delivered',
-  canceled: 'cancelled',
-  returned: 'returned',
-} as const satisfies Record<BackendOrderStatus, OrderStatus>;
 
 const BACKEND_EVENT_SOURCES = ['checkout', 'webhook', 'reconciliation', 'expiration', 'admin'] as const;
 type BackendEventSource = (typeof BACKEND_EVENT_SOURCES)[number];
@@ -223,7 +199,7 @@ const orderItemDecoder: Decoder<OrderItem> = objectOf((field) => {
 });
 
 const orderEventDecoder: Decoder<OrderEvent> = objectOf((field) => ({
-  status: ORDER_STATUS_MAP[field('toStatus', oneOf(BACKEND_ORDER_STATUSES))],
+  status: field('toStatus', orderStatusDecoder),
   at: field('createdAt', nonEmptyText),
   source: EVENT_SOURCE_MAP[field('source', oneOf(BACKEND_EVENT_SOURCES))],
 }));
@@ -276,7 +252,7 @@ export const adminOrderDecoder: Decoder<Order> = objectOf((field) => {
     city: `${address.city} / ${address.uf}`,
     postalCode: address.cep,
     date: field('createdAt', nonEmptyText),
-    status: ORDER_STATUS_MAP[field('status', oneOf(BACKEND_ORDER_STATUSES))],
+    status: field('status', orderStatusDecoder),
     paymentMethod: 'AbacatePay',
     shippingMethod: field('shippingServiceName', nonEmptyText),
     shippingCents: field('shippingCents', convertedWith(integerBetween(0, MAX_CENTS), toCents)),
