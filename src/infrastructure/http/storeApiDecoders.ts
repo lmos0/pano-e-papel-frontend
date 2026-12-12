@@ -10,7 +10,6 @@ import { CUSTOM_FIELD_TYPES, type CustomField } from '../../domain/customFields'
 import { toCents } from '../../domain/money';
 import type {
   CheckoutResult,
-  PublicOrderSummary,
   ShippingOption,
   ShippingQuoteResult,
   StoreCatalogSnapshot,
@@ -148,13 +147,4 @@ export const checkoutResultDecoder: Decoder<CheckoutResult> = objectOf((field) =
 
 export const quoteSubmittedDecoder: Decoder<{ readonly accepted: boolean }> = objectOf((field) => ({
   accepted: field('accepted', trueOrFalse),
-}));
-
-export const publicOrderSummaryDecoder: Decoder<PublicOrderSummary> = objectOf((field) => ({
-  publicId: field('publicId', nonEmptyText),
-  number: field('number', integerBetween(1, 10_000_000)),
-  status: field('status', nonEmptyText),
-  totalCents: field('totalCents', convertedWith(integerBetween(0, MAX_CENTS), toCents)),
-  trackingCode: field('trackingCode', nullable(nonEmptyText)),
-  shipBy: field('shipBy', nullable(nonEmptyText)),
 }));

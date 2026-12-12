@@ -4,7 +4,6 @@ import {
   checkoutResultDecoder,
   publicCatalogDecoder,
   publicInstagramDecoder,
-  publicOrderSummaryDecoder,
   quoteSubmittedDecoder,
   shippingQuoteDecoder,
 } from './storeApiDecoders';
@@ -66,12 +65,6 @@ export function createHttpStoreGateway(http: HttpClient): StoreGateway {
         },
         signal,
       });
-    },
-
-    fetchOrder(publicId, accessKey, signal) {
-      const encodedId = encodeURIComponent(publicId);
-      const query = new URLSearchParams({ key: accessKey }).toString();
-      return http.requestJson(`/orders/${encodedId}?${query}`, publicOrderSummaryDecoder, { signal });
     },
   };
 }

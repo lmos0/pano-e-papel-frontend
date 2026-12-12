@@ -100,22 +100,12 @@ export interface CheckoutResult {
   readonly totalCents: Cents;
 }
 
-export interface PublicOrderSummary {
-  readonly publicId: string;
-  readonly number: number;
-  readonly status: string;
-  readonly totalCents: Cents;
-  readonly trackingCode: string | null;
-  readonly shipBy: string | null;
-}
-
 export interface StoreGateway {
   fetchCatalog(signal?: AbortSignal): Promise<StoreCatalogSnapshot>;
   fetchInstagram(signal?: AbortSignal): Promise<readonly StoreInstagramPost[]>;
   submitQuoteRequest(input: QuoteRequestSubmission, signal?: AbortSignal): Promise<void>;
   quoteShipping(input: ShippingQuoteRequest, signal?: AbortSignal): Promise<ShippingQuoteResult>;
   createCheckout(input: CheckoutSubmission, signal?: AbortSignal): Promise<CheckoutResult>;
-  fetchOrder(publicId: string, accessKey: string, signal?: AbortSignal): Promise<PublicOrderSummary>;
 }
 
 /** What a CEP determines about an address. The number and complement always come from the customer. */

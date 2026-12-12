@@ -2,9 +2,9 @@ import { useId, useState, type MouseEvent } from 'react';
 import type { CartLine } from '../../domain/cart';
 import type { Product, ProductId } from '../../domain/catalog';
 import { formatMoney, type Cents } from '../../domain/money';
-import { userErrorMessage } from '../../shared/errors';
+import { orderPagePath } from '../customer/customerPaths';
 import { CheckoutFormContent } from './CheckoutFormContent';
-import type { AddressLookup, CheckoutResult, PublicOrderSummary, StoreGateway } from './ports';
+import type { AddressLookup, CheckoutResult, StoreGateway } from './ports';
 
 interface CheckoutModalProps {
   readonly isOpen: boolean;
@@ -21,28 +21,10 @@ interface CheckoutModalProps {
 interface OrderConfirmationProps {
   readonly titleId: string;
   readonly result: CheckoutResult;
-  readonly gateway: StoreGateway;
   readonly onClose: () => void;
 }
 
-function OrderConfirmation({ titleId, result, gateway, onClose }: OrderConfirmationProps) {
-  const [statusCheck, setStatusCheck] = useState<PublicOrderSummary | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
-  const [checkError, setCheckError] = useState<string | null>(null);
-
-  async function handleCheckStatus() {
-    setIsChecking(true);
-    setCheckError(null);
-    try {
-      const summary = await gateway.fetchOrder(result.publicId, result.accessKey);
-      setStatusCheck(summary);
-    } catch (error: unknown) {
-      setCheckError(userErrorMessage(error, 'Não foi possível consultar o pedido agora.'));
-    } finally {
-      setIsChecking(false);
-    }
-  }
-
+function OrderConfirmation({ titleId, result, onClose }: OrderConfirmationProps) {
   return (
     <div className="checkout-corpo">
       <p className="card-cat">pedido recebido</p>
@@ -66,31 +48,16 @@ function OrderConfirmation({ titleId, result, gateway, onClose }: OrderConfirmat
           <strong>{formatMoney(result.totalCents)}</strong>
         </div>
       </div>
-      {statusCheck !== null && (
-        <p className="sacola-nota" role="status">
-          Status atual no servidor: <strong>{statusCheck.status}</strong>
-          {statusCheck.trackingCode !== null ? ` · Rastreio: ${statusCheck.trackingCode}` : ''}
-        </p>
-      )}
-      {checkError !== null && (
-        <p className="campo-erro" role="alert">
-          {checkError}
-        </p>
-      )}
+      <p className="sacola-nota">
+        Também enviamos o link do pedido para o seu e-mail, para você acompanhar quando quiser.
+      </p>
       <div className="pp-modal-acoes">
         <a className="btn btn-primario" href={result.checkoutUrl} target="_blank" rel="noopener noreferrer">
           Pagar na AbacatePay
         </a>
-        <button
-          type="button"
-          className="btn btn-claro"
-          disabled={isChecking}
-          onClick={() => {
-            void handleCheckStatus();
-          }}
-        >
-          {isChecking ? 'Consultando…' : 'Verificar status do pedido'}
-        </button>
+        <a className="btn btn-claro" href={orderPagePath(result.publicId, result.accessKey)}>
+          Acompanhar meu pedido
+        </a>
         <button type="button" className="btn-texto" onClick={onClose}>
           Voltar para a loja
         </button>
@@ -141,7 +108,7 @@ export function CheckoutModal({
         </button>
         {isOpen &&
           (activeOrder !== null ? (
-            <OrderConfirmation titleId={titleId} result={activeOrder} gateway={gateway} onClose={onClose} />
+            <OrderConfirmation titleId={titleId} result={activeOrder} onClose={onClose} />
           ) : (
             <CheckoutFormContent
               key={formKey}

@@ -80,7 +80,6 @@ export function createFakeStoreGateway(
     submitQuoteRequest: notUsedInThisTest,
     quoteShipping: notUsedInThisTest,
     createCheckout: notUsedInThisTest,
-    fetchOrder: notUsedInThisTest,
     ...overrides,
   };
 }
