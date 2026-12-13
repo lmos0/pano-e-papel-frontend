@@ -59,7 +59,7 @@ function ShipmentStatus({ order, actions, onNotice }: StepProps) {
         type="button"
         className="link"
         onClick={() => {
-          onNotice('Protótipo: abriria a etiqueta do Melhor Envio para imprimir.');
+          onNotice('A impressão da etiqueta do Melhor Envio ainda não está disponível por aqui.');
         }}
       >
         imprimir etiqueta

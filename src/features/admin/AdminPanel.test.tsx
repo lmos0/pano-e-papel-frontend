@@ -25,7 +25,7 @@ describe('admin panel', () => {
     renderPanel('');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeInTheDocument();
-    expect(screen.getByText('boa tarde, ateliê ✿')).toBeInTheDocument();
+    expect(screen.getByText('boa tarde, Carol ✿')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Pedidos novos\s*2/ })).toBeInTheDocument();
   });
 

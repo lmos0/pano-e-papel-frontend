@@ -77,7 +77,7 @@ export function useAdminController({
     if (services.gateway !== undefined) {
       reload();
       overlays.closeMenu();
-      notify('Dados atualizados a partir do servidor.');
+      notify('Dados atualizados.');
       return;
     }
     dependencies.confirm({

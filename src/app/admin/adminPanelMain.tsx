@@ -11,6 +11,7 @@ import { createHttpClient } from '../../infrastructure/http/httpClient';
 import { createR2ImageUploader, R2KeyRegistry } from '../../infrastructure/http/r2ImageUploader';
 import { withUnauthorizedHandler } from '../../infrastructure/http/unauthorizedHandler';
 import { canvasImageReader } from '../../infrastructure/images/canvasImageReader';
+import { logger } from '../../infrastructure/logger';
 import { CATALOG } from '../../infrastructure/seed/catalogSeed';
 import { createBrowserAdminSession } from '../../infrastructure/storage/browserAdminSession';
 import { localKeyValueStore, sessionKeyValueStore } from '../../infrastructure/storage/browserStorage';
@@ -31,6 +32,9 @@ function buildAdminServices(): AdminServices {
   };
 
   if (apiConfig.baseUrl === null) {
+    logger.info('admin_demo_mode_active', {
+      hint: 'VITE_API_URL is not configured; panel is running with local browser storage.',
+    });
     return {
       ...baseServices,
       session: createBrowserAdminSession(sessionKeyValueStore),

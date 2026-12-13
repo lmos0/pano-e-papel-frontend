@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useId, useState, type SubmitEvent } from 'react';
 import {
   MAX_CARRIER_DAYS,
   MAX_FALLBACK_WEIGHT_STEP_GRAMS,
@@ -20,6 +20,7 @@ import {
 
 interface FallbackTableSectionProps {
   readonly fallbackTable: FallbackTableConfig;
+  readonly isFallbackInUse: boolean;
   readonly isSyncing: boolean;
   readonly syncUnavailableReason: string | null;
   readonly onSave: (fallbackTable: FallbackTableConfig) => Promise<boolean>;
@@ -109,14 +110,15 @@ function FallbackRegionRow({ rule, values, onFieldChange }: FallbackRegionRowPro
   );
 }
 
-/** Own Correios table (PAC and SEDEX by region + extra weight step) used when Melhor Envio is off or fails. */
-export function FallbackTableSection({
+type FallbackTableFormProps = Omit<FallbackTableSectionProps, 'isFallbackInUse'>;
+
+function FallbackTableForm({
   fallbackTable,
   isSyncing,
   syncUnavailableReason,
   onSave,
   onRequestSync,
-}: FallbackTableSectionProps) {
+}: FallbackTableFormProps) {
   const [values, setValues] = useState<FallbackTableFormValues>(() =>
     initialFallbackFormValues(fallbackTable),
   );
@@ -161,20 +163,19 @@ export function FallbackTableSection({
 
   return (
     <form
-      className="painel"
       noValidate
       onSubmit={(event) => {
         void handleSubmit(event);
       }}
     >
-      <header className="painel-topo">
-        <div>
-          <h2>Tabela própria dos Correios (PAC e SEDEX)</h2>
-          <p className="ajuda">
-            Valores e prazos de transporte usados quando o Melhor Envio está desligado ou não responde a
-            tempo. O prazo de produção das peças é somado automaticamente no checkout.
+      <div className="frete-reserva-acoes">
+        {syncUnavailableReason !== null ? (
+          <p className="ajuda frete-sync-aviso">{syncUnavailableReason}</p>
+        ) : (
+          <p className="ajuda frete-sync-aviso">
+            O prazo de produção das peças é somado automaticamente ao prazo abaixo.
           </p>
-        </div>
+        )}
         <button
           type="button"
           className={classNames('btn btn-claro', isSyncing && 'girando')}
@@ -183,9 +184,7 @@ export function FallbackTableSection({
         >
           <Icon name="sync" /> {isSyncing ? 'Consultando Correios…' : 'Atualizar pelos Correios'}
         </button>
-      </header>
-
-      {syncUnavailableReason !== null && <p className="ajuda frete-sync-aviso">{syncUnavailableReason}</p>}
+      </div>
 
       <div className="grade-2 frete-peso">
         <label className="campo">
@@ -263,5 +262,64 @@ export function FallbackTableSection({
         </button>
       </div>
     </form>
+  );
+}
+
+/** Own Correios table (PAC and SEDEX by region + extra weight step) used when Melhor Envio is off or fails. */
+export function FallbackTableSection({
+  fallbackTable,
+  isFallbackInUse,
+  isSyncing,
+  syncUnavailableReason,
+  onSave,
+  onRequestSync,
+}: FallbackTableSectionProps) {
+  const [manualExpanded, setManualExpanded] = useState<boolean | null>(null);
+  const contentId = useId();
+  const isExpanded = manualExpanded ?? isFallbackInUse;
+
+  return (
+    <section className="painel">
+      <header className={classNames('painel-topo', !isExpanded && 'frete-reserva-topo-fechado')}>
+        <div>
+          <h2 className="frete-reserva-titulo">
+            Tabela própria dos Correios (PAC e SEDEX)
+            <span className={isFallbackInUse ? 'chip chip-novo' : 'chip chip-expirado'}>
+              {isFallbackInUse ? 'Em uso' : 'Plano B'}
+            </span>
+          </h2>
+          <p className="ajuda">
+            {isFallbackInUse
+              ? 'Valores e prazos usados enquanto o Melhor Envio está desligado ou indisponível.'
+              : 'Fica de reserva e entra em ação automaticamente se o Melhor Envio sair do ar ou for desligado.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-claro"
+          aria-expanded={isExpanded}
+          aria-controls={contentId}
+          onClick={() => {
+            setManualExpanded(!isExpanded);
+          }}
+        >
+          <Icon name={isExpanded ? 'arrowUp' : 'arrowDown'} />
+          {isExpanded ? 'Recolher' : 'Ver e editar'}
+        </button>
+      </header>
+
+      {isExpanded && (
+        <div id={contentId} className="frete-reserva-corpo">
+          <FallbackTableForm
+            key={JSON.stringify(fallbackTable)}
+            fallbackTable={fallbackTable}
+            isSyncing={isSyncing}
+            syncUnavailableReason={syncUnavailableReason}
+            onSave={onSave}
+            onRequestSync={onRequestSync}
+          />
+        </div>
+      )}
+    </section>
   );
 }

@@ -675,6 +675,11 @@ tr.inativo td:nth-child(-n+4) { opacity: .5; }
 .frete-check-endereco { margin: 4px 0 14px; }
 .frete-endereco { padding-top: 14px; border-top: 1px dashed var(--linha); }
 .frete-sync-aviso { margin: -4px 0 14px; }
+.frete-reserva-topo-fechado { margin-bottom: 0; }
+.frete-reserva-titulo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.frete-reserva-corpo { padding-top: 16px; border-top: 1.5px dashed var(--linha); }
+.frete-reserva-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.frete-reserva-acoes .frete-sync-aviso { margin: 0; }
 .frete-peso { max-width: 620px; }
 .frete-tabela-regioes { margin: 8px 0 18px; border: 1.5px dashed var(--linha); border-radius: 10px; }
 .frete-input-preco input { width: 76px; }

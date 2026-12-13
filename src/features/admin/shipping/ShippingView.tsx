@@ -12,6 +12,8 @@ interface ShippingViewProps {
 
 /** Shipping settings screen: Melhor Envio toggle, own delivery methods, studio pickup and fallback table. */
 export function ShippingView({ shipping, actions }: ShippingViewProps) {
+  const isFallbackInUse = !shipping.melhorEnvioEnabled || !shipping.melhorEnvioConfigured;
+
   return (
     <div className="config">
       <MelhorEnvioSection
@@ -39,8 +41,8 @@ export function ShippingView({ shipping, actions }: ShippingViewProps) {
       />
 
       <FallbackTableSection
-        key={JSON.stringify(shipping.fallbackTable)}
         fallbackTable={shipping.fallbackTable}
+        isFallbackInUse={isFallbackInUse}
         isSyncing={actions.isSyncingFallback}
         syncUnavailableReason={actions.syncUnavailableReason}
         onSave={actions.saveFallbackTable}

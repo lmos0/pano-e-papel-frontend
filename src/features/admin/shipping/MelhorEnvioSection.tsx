@@ -23,12 +23,12 @@ export function MelhorEnvioSection({ enabled, configured, onToggle }: MelhorEnvi
         <div>
           <h2>Cotação automática (Melhor Envio)</h2>
           <p className="ajuda">
-            Calcula PAC, SEDEX e transportadoras em tempo real no checkout. Quando desligada, sem credencial
-            no servidor ou fora do ar, a loja usa a tabela própria dos Correios abaixo.
+            Calcula PAC, SEDEX e transportadoras na hora da compra. Se estiver desligada ou indisponível, a
+            loja usa a tabela própria dos Correios abaixo.
           </p>
         </div>
         <span className={configured ? 'chip chip-entregue' : 'chip chip-cancelado'}>
-          {configured ? 'Conectado' : 'Sem credencial no servidor'}
+          {configured ? 'Conectado' : 'Não conectado'}
         </span>
       </header>
 
@@ -47,8 +47,8 @@ export function MelhorEnvioSection({ enabled, configured, onToggle }: MelhorEnvi
 
       {enabled && !configured && (
         <p className="aviso aviso-pendente">
-          O Melhor Envio está ativado, mas ainda não há token configurado no servidor. Enquanto isso, o
-          checkout usa a tabela própria dos Correios.
+          O Melhor Envio está ligado, mas a conta ainda não foi conectada ao site. Peça a quem cuida do site
+          para finalizar a conexão. Enquanto isso, a loja usa a tabela própria dos Correios.
         </p>
       )}
     </section>

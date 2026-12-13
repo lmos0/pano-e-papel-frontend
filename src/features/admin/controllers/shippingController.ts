@@ -14,9 +14,9 @@ import { isAbortError, userErrorMessage } from '../../../shared/errors';
 import { runGatewayAction, type ControllerDependencies } from './controllerDependencies';
 
 const DEMO_SYNC_UNAVAILABLE_REASON =
-  'A atualização automática pelos Correios fica disponível quando o painel está conectado à API.';
+  'A consulta aos Correios funciona apenas na versão publicada do painel.';
 const TOKEN_MISSING_SYNC_UNAVAILABLE_REASON =
-  'Configure o token do Melhor Envio no servidor para consultar os valores de balcão dos Correios.';
+  'A conta do Melhor Envio precisa estar conectada ao site para puxar os valores dos Correios.';
 
 export interface ShippingController {
   readonly isSyncingFallback: boolean;

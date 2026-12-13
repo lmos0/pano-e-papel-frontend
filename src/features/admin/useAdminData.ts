@@ -30,7 +30,8 @@ export interface AdminDataController {
   readonly reload: () => void;
 }
 
-const LOAD_ERROR_FALLBACK = 'Não foi possível carregar os dados do painel. Confira se a API está rodando.';
+const LOAD_ERROR_FALLBACK =
+  'Não foi possível carregar os dados do painel agora. Tente novamente em instantes.';
 /** Picks up what changes on the server by itself, such as an order paid while the panel is open. */
 export const BACKGROUND_REFRESH_INTERVAL_MS = 60_000;
 

@@ -1,5 +1,5 @@
 import type { ImageReader, ImageUploadScope } from '../../features/admin/ports';
-import { ApiError, AppError } from '../../shared/errors';
+import { ApiError, AppError, isAbortError } from '../../shared/errors';
 import { logger } from '../logger';
 import { presignedUploadDecoder } from './adminApiDecoders';
 import type { HttpClient } from './httpClient';
@@ -8,6 +8,8 @@ const MAX_UPLOAD_BYTES = 5 * 1_024 * 1_024;
 const UPLOAD_TIMEOUT_MS = 30_000;
 const ALLOWED_MIME_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
 const MEDIA_KEY_PATTERN = /\/(media\/(?:products|instagram)\/[a-zA-Z0-9._-]+)$/;
+const R2_UPLOAD_ERROR_MESSAGE =
+  'Não foi possível enviar a foto agora. Tente novamente em instantes ou avise quem cuida do site.';
 
 export class R2KeyRegistry {
   private readonly keysByUrl = new Map<string, string>();
@@ -48,19 +50,28 @@ async function uploadToPresignedUrl(
   requiredHeaders: Readonly<Record<string, string>>,
   bytes: ArrayBuffer,
 ): Promise<void> {
-  const response = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: requiredHeaders,
-    body: bytes,
-    signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
-  });
+  let response: Response;
+  try {
+    response = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: requiredHeaders,
+      body: bytes,
+      signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+    });
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw error;
+    logger.warn('r2_presigned_put_network_failed', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+      hint: 'Check R2 bucket CORS configuration and network connectivity.',
+    });
+    throw new AppError('network_failed', R2_UPLOAD_ERROR_MESSAGE, { cause: error });
+  }
   if (!response.ok) {
-    logger.warn('r2_presigned_put_failed', { status: response.status });
-    throw new ApiError(
-      response.status,
-      'R2_UPLOAD_FAILED',
-      'Não foi possível enviar a foto para o armazenamento (R2). Verifique o CORS do bucket.',
-    );
+    logger.warn('r2_presigned_put_failed', {
+      status: response.status,
+      hint: 'Check R2 bucket CORS configuration and presigned PUT URL.',
+    });
+    throw new ApiError(response.status, 'R2_UPLOAD_FAILED', R2_UPLOAD_ERROR_MESSAGE);
   }
 }
 

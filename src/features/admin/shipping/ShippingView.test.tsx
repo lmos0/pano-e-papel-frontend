@@ -32,7 +32,8 @@ describe('admin shipping view', () => {
     const { repository, user } = renderShippingPanel();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Frete' })).toBeInTheDocument();
-    expect(screen.getByText('Sem credencial no servidor')).toBeInTheDocument();
+    expect(screen.getByText('Não conectado')).toBeInTheDocument();
+    expect(screen.getByText('Em uso')).toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'Usar cotação automática do Melhor Envio' }));
     expect(repository.savedData.shipping.melhorEnvioEnabled).toBe(false);
@@ -239,6 +240,11 @@ describe('admin shipping view', () => {
     const { user } = renderShippingPanel(gateway);
     expect(await screen.findByText('Conectado')).toBeInTheDocument();
 
+    // When Melhor Envio is active and connected, the fallback table starts collapsed as a backup plan.
+    expect(screen.getByText('Plano B')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Faixa de peso adicional/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver e editar' }));
+
     // Rejects invalid weight step before opening confirmation.
     const weightField = screen.getByLabelText(/Faixa de peso adicional/);
     await user.clear(weightField);
@@ -298,10 +304,32 @@ describe('admin shipping view', () => {
     });
 
     renderShippingPanel(gateway);
-    expect(await screen.findByText('Sem credencial no servidor')).toBeInTheDocument();
+    expect(await screen.findByText('Não conectado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Atualizar pelos Correios' })).toBeDisabled();
     expect(
-      screen.getByText(/Configure o token do Melhor Envio no servidor para consultar os valores de balcão/),
+      screen.getByText(/A conta do Melhor Envio precisa estar conectada ao site para puxar os valores dos Correios/),
     ).toBeInTheDocument();
+  });
+
+  it('expands the fallback table automatically when Melhor Envio is disabled', async () => {
+    const sample = {
+      ...createSampleAdminData(CATALOG),
+      shipping: { ...DEFAULT_ADMIN_SHIPPING_CONFIG, melhorEnvioEnabled: true, melhorEnvioConfigured: true },
+    };
+    const gateway = createFakeAdminGateway({
+      fetchSessionEmail: () => Promise.resolve('atelie@panoepapel.com.br'),
+      loadAll: () => Promise.resolve(sample),
+      patchShippingSettings: (patch) =>
+        Promise.resolve({ ...sample.shipping, ...patch }),
+    });
+
+    const { user } = renderShippingPanel(gateway);
+    expect(await screen.findByText('Plano B')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Salvar tabela dos Correios' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Usar cotação automática do Melhor Envio' }));
+
+    expect(await screen.findByText('Em uso')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salvar tabela dos Correios' })).toBeInTheDocument();
   });
 });
