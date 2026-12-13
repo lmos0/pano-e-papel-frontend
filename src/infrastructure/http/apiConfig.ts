@@ -24,6 +24,6 @@ export function parseApiConfig(env: {
 }
 
 export const apiConfig: ApiConfig = parseApiConfig({
-  VITE_API_BASE_URL: import.meta.env['VITE_API_BASE_URL'],
+  VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
   DEV: import.meta.env.DEV,
 });
