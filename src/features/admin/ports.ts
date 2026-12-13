@@ -1,3 +1,4 @@
+import type { AdminAuthMode, PasswordChange } from '../../domain/adminAuth';
 import type { AdminProduct } from '../../domain/adminProduct';
 import type { Category, CategoryId, ProductId } from '../../domain/catalog';
 import type { InstagramPost } from '../../domain/instagram';
@@ -20,7 +21,21 @@ export interface AdminRepository {
 
 export interface AdminSession {
   currentEmail(): string | null;
-  signOut(): void;
+  /** Ends the session, revoking it on the server when there is one. */
+  signOut(): Promise<void>;
+}
+
+/** A change the backend refused for a reason the person can fix, with its message for them. */
+export interface PasswordChangeRejection {
+  readonly reason: 'wrongCurrentPassword' | 'invalidNewPassword';
+  readonly message: string;
+}
+
+/** The signed-in account (ADMIN_AUTH_MODE=password). Absent in demo mode. */
+export interface AdminAccountGateway {
+  fetchAuthMode(signal: AbortSignal): Promise<AdminAuthMode>;
+  /** On success the backend ends the account's other sessions and renews this one's cookie. */
+  changePassword(change: PasswordChange): Promise<Result<void, PasswordChangeRejection>>;
 }
 
 export type ImageUploadScope = 'products' | 'instagram';
@@ -87,11 +102,12 @@ export interface AdminServices {
   readonly repository: AdminRepository;
   readonly gateway?: AdminGateway;
   readonly session: AdminSession;
+  readonly account?: AdminAccountGateway;
   readonly imageReader: ImageReader;
   readonly idGenerator: IdGenerator;
   readonly clock: Clock;
   /** Where the "Ver a loja" links point. */
   readonly storeUrl: string;
-  /** Where "Sair" goes. In production it is Cloudflare Access's /cdn-cgi/access/logout (RF-36). */
-  readonly loginUrl: string;
+  /** Leaves for the login page after "Sair". In production it is Cloudflare Access's /cdn-cgi/access/logout (RF-36). */
+  readonly goToLogin: () => void;
 }

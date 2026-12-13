@@ -12,7 +12,8 @@ export type ModalContent =
   | { readonly kind: 'confirm'; readonly request: ConfirmRequest }
   | { readonly kind: 'priceAdjustment'; readonly openCount: number }
   | { readonly kind: 'priceHistory' }
-  | { readonly kind: 'instagramPost'; readonly openCount: number };
+  | { readonly kind: 'instagramPost'; readonly openCount: number }
+  | { readonly kind: 'changePassword'; readonly openCount: number };
 
 interface Overlay<T> {
   /** Kept after closing so the panel keeps its content while it slides away. */

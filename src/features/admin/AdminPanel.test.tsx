@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
+import { AppError } from '../../shared/errors';
 import { createAdminServices, fakeImageReader, InMemoryAdminRepository } from '../../test/fakes';
 import { AdminPanel } from './AdminPanel';
 
@@ -234,5 +236,50 @@ describe('admin panel', () => {
 
     expect(repository.savedData.settings.isPaused).toBe(true);
     expect(screen.getByRole('status')).toHaveTextContent('Loja pausada.');
+  });
+});
+
+describe('admin panel sign-out', () => {
+  function renderPanelWithSession(signOut: () => Promise<void>) {
+    const services = {
+      ...createAdminServices(new InMemoryAdminRepository(), fakeImageReader),
+      session: { currentEmail: () => 'atelie@exemplo.com.br', signOut: vi.fn(signOut) },
+      goToLogin: vi.fn(),
+    };
+    render(<AdminPanel services={services} />);
+    return { services, user: userEvent.setup() };
+  }
+
+  it('ends the session once and only then goes to the login', async () => {
+    let finishSignOut: () => void = () => undefined;
+    const { services, user } = renderPanelWithSession(
+      () =>
+        new Promise<void>((resolve) => {
+          finishSignOut = resolve;
+        }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(services.session.signOut).toHaveBeenCalledTimes(1);
+    expect(services.goToLogin).not.toHaveBeenCalled();
+
+    finishSignOut();
+    await waitFor(() => {
+      expect(services.goToLogin).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('stays in the panel and says so when the session could not be ended', async () => {
+    const { services, user } = renderPanelWithSession(() =>
+      Promise.reject(new AppError('network_failed', 'Não foi possível conectar ao servidor da loja.')),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Não foi possível conectar ao servidor da loja.',
+    );
+    expect(services.goToLogin).not.toHaveBeenCalled();
   });
 });

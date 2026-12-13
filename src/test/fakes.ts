@@ -95,12 +95,12 @@ export function createAdminServices(
 ): AdminServices {
   return {
     repository,
-    session: { currentEmail: () => 'atelie@exemplo.com.br', signOut: () => undefined },
+    session: { currentEmail: () => 'atelie@exemplo.com.br', signOut: () => Promise.resolve() },
     imageReader,
     idGenerator: { uniqueSuffix: () => 'abc123' },
     clock: fixedClock,
     storeUrl: '../index.html',
-    loginUrl: 'index.html',
+    goToLogin: () => undefined,
   };
 }
 

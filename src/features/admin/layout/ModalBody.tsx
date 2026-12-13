@@ -1,4 +1,5 @@
 import { assertNever } from '../../../shared/assertNever';
+import { ChangePasswordDialog } from '../account/ChangePasswordDialog';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { InstagramPostDialog } from '../instagram/InstagramPostDialog';
 import { PriceAdjustmentDialog } from '../products/PriceAdjustmentDialog';
@@ -55,6 +56,17 @@ export function ModalBody({ content, titleId, context }: ModalBodyProps) {
           imageReader={context.services.imageReader}
           onCancel={overlays.closeModal}
           onAdd={controller.instagram.add}
+        />
+      );
+    case 'changePassword':
+      // Only offered when the account gateway exists (see useCanChangePassword).
+      return context.services.account === undefined ? null : (
+        <ChangePasswordDialog
+          key={content.openCount}
+          titleId={titleId}
+          account={context.services.account}
+          onCancel={overlays.closeModal}
+          onChanged={controller.session.passwordChanged}
         />
       );
     default:

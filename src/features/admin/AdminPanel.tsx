@@ -8,6 +8,7 @@ import { useCurrentTime } from '../../ui/hooks/useCurrentTime';
 import { useEscapeKey } from '../../ui/hooks/useEscapeKey';
 import { useToast } from '../../ui/hooks/useToast';
 import { Toast } from '../../ui/Toast';
+import { useCanChangePassword } from './account/useCanChangePassword';
 import { AdminServicesProvider, useAdminServices } from './AdminServicesContext';
 import { useCurrentView, VIEW_CONFIG } from './adminViews';
 import { Drawer } from './common/Drawer';
@@ -76,6 +77,7 @@ function AdminPanelContent() {
   const now = useCurrentTime(services.clock);
   const controller = useAdminController({ data, dispatch, overlays, services, notify, reload });
   const [userEmail, setUserEmail] = useState(() => services.session.currentEmail() ?? '');
+  const canChangePassword = useCanChangePassword(services.account);
   const mainRef = useRef<HTMLElement>(null);
   const drawerTitleId = useId();
   const modalTitleId = useId();
@@ -144,11 +146,11 @@ function AdminPanelContent() {
         badges={badges}
         userEmail={userEmail}
         storeUrl={services.storeUrl}
-        loginUrl={services.loginUrl}
         isRemoteMode={services.gateway !== undefined}
         onNavigate={overlays.closeMenu}
         onRestoreRequest={controller.session.requestRestore}
         onSignOut={controller.session.signOut}
+        onChangePasswordRequest={canChangePassword ? controller.session.openPasswordChange : undefined}
       />
       <div className="principal">
         <header className="barra-topo">
