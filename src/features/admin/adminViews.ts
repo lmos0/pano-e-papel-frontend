@@ -7,6 +7,7 @@ export const ADMIN_VIEWS = [
   'categories',
   'instagram',
   'messages',
+  'shipping',
   'settings',
 ] as const;
 export type AdminView = (typeof ADMIN_VIEWS)[number];
@@ -24,6 +25,7 @@ export const VIEW_CONFIG = {
   categories: { title: 'Categorias', hash: '#categorias' },
   instagram: { title: 'Instagram', hash: '#instagram' },
   messages: { title: 'Mensagens', hash: '#mensagens' },
+  shipping: { title: 'Frete', hash: '#frete' },
   settings: { title: 'Configurações', hash: '#configuracoes' },
 } as const satisfies Record<AdminView, ViewConfig>;
 

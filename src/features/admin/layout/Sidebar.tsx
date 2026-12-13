@@ -9,6 +9,7 @@ const NAV_ICONS = {
   categories: 'folder',
   instagram: 'camera',
   messages: 'letter',
+  shipping: 'truck',
   settings: 'gear',
 } as const satisfies Record<AdminView, IconName>;
 

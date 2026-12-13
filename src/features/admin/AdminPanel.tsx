@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { AdminProduct } from '../../domain/adminProduct';
 import { unreadCount } from '../../domain/messages';
 import { countOpenRequests } from '../../domain/orders';
+import { assertNever } from '../../shared/assertNever';
 import { isAbortError } from '../../shared/errors';
 import { classNames } from '../../ui/classNames';
 import { useCurrentTime } from '../../ui/hooks/useCurrentTime';
@@ -29,7 +30,16 @@ const STORAGE_FULL_MESSAGE =
 
 function drawerContentKey(content: DrawerContent | null): string {
   if (content === null) return 'none';
-  return content.kind === 'order' ? `order-${content.orderId}` : `product-${content.openCount}`;
+  switch (content.kind) {
+    case 'order':
+      return `order-${content.orderId}`;
+    case 'productEditor':
+      return `product-${content.openCount}`;
+    case 'shippingMethodEditor':
+      return `shipping-method-${content.openCount}`;
+    default:
+      return assertNever(content);
+  }
 }
 
 interface MainPanelBodyProps {
@@ -178,6 +188,9 @@ function AdminPanelContent() {
                 controller.products.openEditor(null);
               }}
               onNewInstagramPost={controller.instagram.openAddForm}
+              onNewShippingMethod={() => {
+                controller.shipping.openMethodEditor(null);
+              }}
             />
           </div>
         </header>

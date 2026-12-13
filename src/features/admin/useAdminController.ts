@@ -9,6 +9,7 @@ import { createInstagramController, type InstagramController } from './controlle
 import { createOrderController, type OrderController } from './controllers/orderController';
 import { createProductController, type ProductController } from './controllers/productController';
 import { createSettingsController, type SettingsController } from './controllers/settingsController';
+import { useShippingController, type ShippingController } from './controllers/shippingController';
 import { useMessageController, type MessageController } from './controllers/useMessageController';
 import type { AdminServices } from './ports';
 import type { Overlays } from './useOverlays';
@@ -26,6 +27,7 @@ export interface AdminController {
   readonly products: ProductController;
   readonly categories: CategoryController;
   readonly instagram: InstagramController;
+  readonly shipping: ShippingController;
   readonly settings: SettingsController;
   readonly session: SessionController;
   readonly confirmAccepted: (request: ConfirmRequest) => void;
@@ -69,6 +71,7 @@ export function useAdminController({
       return openCountRef.current;
     },
   };
+  const shipping = useShippingController(dependencies);
 
   function requestRestore() {
     if (services.gateway !== undefined) {
@@ -110,6 +113,7 @@ export function useAdminController({
     products: createProductController(dependencies),
     categories: createCategoryController(dependencies),
     instagram: createInstagramController(dependencies),
+    shipping,
     settings: createSettingsController(dependencies),
     session: {
       requestRestore,

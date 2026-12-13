@@ -5,7 +5,8 @@ import type { ConfirmRequest } from './common/ConfirmDialog';
 
 export type DrawerContent =
   | { readonly kind: 'order'; readonly orderId: string }
-  | { readonly kind: 'productEditor'; readonly productId: ProductId | null; readonly openCount: number };
+  | { readonly kind: 'productEditor'; readonly productId: ProductId | null; readonly openCount: number }
+  | { readonly kind: 'shippingMethodEditor'; readonly methodId: string | null; readonly openCount: number };
 
 /** `openCount` remounts a form each time it opens, so it never shows the previous draft. */
 export type ModalContent =

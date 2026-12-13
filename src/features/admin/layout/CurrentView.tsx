@@ -8,6 +8,7 @@ import { OrdersView } from '../orders/OrdersView';
 import { OverviewView } from '../overview/OverviewView';
 import { ProductsView } from '../products/ProductsView';
 import { SettingsView } from '../settings/SettingsView';
+import { ShippingView } from '../shipping/ShippingView';
 import type { PanelContext } from './panelContext';
 
 interface CurrentViewProps {
@@ -83,6 +84,8 @@ export function CurrentView({ view, context }: CurrentViewProps) {
           onNotesChange={controller.messages.changeNotes}
         />
       );
+    case 'shipping':
+      return <ShippingView shipping={data.shipping} actions={controller.shipping} />;
     case 'settings':
       return (
         <SettingsView

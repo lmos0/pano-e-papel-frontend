@@ -5,6 +5,12 @@ import { addPost, movePost, removePost, togglePostOnSite } from '../../domain/in
 import type { InquiryMessage } from '../../domain/messages';
 import type { Cents } from '../../domain/money';
 import type { PriceChange } from '../../domain/priceAdjustment';
+import {
+  applyShippingSettingsPatch,
+  removeCustomShippingMethod,
+  upsertCustomShippingMethod,
+  type AdminShippingConfig,
+} from '../../domain/shippingConfig';
 import { assertNever } from '../../shared/assertNever';
 import type {
   AdminAction,
@@ -13,6 +19,7 @@ import type {
   MessageAction,
   OrderAction,
   ProductAction,
+  ShippingAction,
 } from './adminActions';
 import type { AdminData } from './adminData';
 
@@ -150,6 +157,28 @@ function reduceInstagram(state: AdminData, action: InstagramAction): AdminData {
   }
 }
 
+function reduceShipping(shipping: AdminShippingConfig, action: ShippingAction): AdminShippingConfig {
+  switch (action.type) {
+    case 'shippingReplaced':
+      return action.shipping;
+    case 'shippingSettingsPatched':
+      return applyShippingSettingsPatch(shipping, action.patch, action.updatedAt);
+    case 'shippingMethodSaved':
+      return {
+        ...shipping,
+        customMethods: upsertCustomShippingMethod(shipping.customMethods, action.method),
+        updatedAt: action.method.updatedAt,
+      };
+    case 'shippingMethodRemoved':
+      return {
+        ...shipping,
+        customMethods: removeCustomShippingMethod(shipping.customMethods, action.methodId),
+      };
+    default:
+      return assertNever(action);
+  }
+}
+
 export function adminReducer(state: AdminData, action: AdminAction): AdminData {
   switch (action.scope) {
     case 'demo':
@@ -164,6 +193,8 @@ export function adminReducer(state: AdminData, action: AdminAction): AdminData {
       return reduceInstagram(state, action);
     case 'messages':
       return { ...state, messages: reduceMessages(state.messages, action) };
+    case 'shipping':
+      return { ...state, shipping: reduceShipping(state.shipping, action) };
     case 'settings':
       return { ...state, settings: action.settings };
     default:

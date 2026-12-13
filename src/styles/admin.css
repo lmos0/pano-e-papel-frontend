@@ -669,6 +669,33 @@ tr.inativo td:nth-child(-n+4) { opacity: .5; }
 .previa-aviso .mao { margin: 0 0 6px; font-size: 1.2rem; color: var(--suave); }
 .config-pe { display: flex; justify-content: flex-end; }
 
+/* ---------- frete ---------- */
+.frete-topo-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.config .frete-switch-tabela { margin-bottom: 0; }
+.frete-check-endereco { margin: 4px 0 14px; }
+.frete-endereco { padding-top: 14px; border-top: 1px dashed var(--linha); }
+.frete-sync-aviso { margin: -4px 0 14px; }
+.frete-peso { max-width: 620px; }
+.frete-tabela-regioes { margin: 8px 0 18px; border: 1.5px dashed var(--linha); border-radius: 10px; }
+.frete-input-preco input { width: 76px; }
+.frete-input-dias {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 4px;
+  border: 1.5px solid var(--linha); border-radius: 8px; background: var(--fundo);
+  transition: border-color .2s, background .2s;
+}
+.frete-input-dias:focus-within { border-color: var(--tinta); background: var(--papel); }
+.frete-input-dias input {
+  width: 48px; padding: 8px 4px; border: 0; background: none; outline: none; text-align: right;
+  font: 600 .95rem var(--texto); color: var(--tinta); -moz-appearance: textfield;
+}
+.frete-input-dias input::-webkit-outer-spin-button,
+.frete-input-dias input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.frete-input-dias span { color: var(--suave); font-size: .82rem; }
+.frete-faixas { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.frete-faixa { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+.frete-faixa .campo { margin-bottom: 0; }
+.frete-faixa-remover { margin-bottom: 5px; }
+
 /* ---------- posts do instagram cadastrados à mão ---------- */
 .post { cursor: default; }
 .post-alternar { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
@@ -737,6 +764,8 @@ tr.inativo td:nth-child(-n+4) { opacity: .5; }
   .tabela th, .tabela td { padding: 12px 10px; }
   .vitrine { grid-template-columns: repeat(2, 1fr); }
   .grade-2, .dados { grid-template-columns: 1fr; }
+  .frete-faixa { grid-template-columns: 1fr auto; }
+  .frete-faixa .campo:first-child { grid-column: 1 / -1; }
   .check-campo { margin-bottom: 16px; }
   .gaveta-topo, .gaveta-corpo, .gaveta-pe { padding-left: 18px; padding-right: 18px; }
   .gaveta-pe .btn { flex: 1; }
