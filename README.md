@@ -103,10 +103,24 @@ a variável, o site fica em **modo demonstração**.
 | **Área da cliente** (`/pedido/:id`, `/meus-pedidos`) | status, rastreio, cancelamento e devolução; link de acesso por e-mail | aviso de que não está disponível |
 | **Painel** | dados do backend, atualizados sozinhos a cada minuto e ao voltar para a aba; fotos enviadas para o R2 | dados de exemplo no `localStorage` ("Restaurar dados de exemplo" volta ao início) |
 
-**Login do painel:** a tela de `/admin/` ainda é a do protótipo (qualquer e-mail válido e
-qualquer código de 6 números entram). Quem protege o painel de verdade é o backend: em
-produção, pelo Cloudflare Access; em desenvolvimento, o backend pode liberar o acesso com
-`DEV_AUTH_BYPASS_EMAIL`.
+**Login do painel:** a tela de `/admin/` pergunta ao backend qual login usar
+(`GET /auth/admin/mode`, variável `ADMIN_AUTH_MODE` do backend):
+
+- **`password`:** e-mail e senha (`POST /auth/admin/login`). A sessão fica num cookie
+  `HttpOnly` do backend, que vale 12 horas; "Sair" encerra a sessão no servidor
+  (`POST /auth/admin/logout`). As contas são criadas pelo CLI do backend
+  (`bun run admin:users set-password <e-mail>`); a própria pessoa troca a senha pelo painel, em
+  "Alterar senha" no menu lateral (`PUT /admin/password`), o que encerra as sessões dela em
+  outros aparelhos.
+- **`cloudflare_access`** (padrão do backend) e modo demonstração: a tela do protótipo com
+  código por e-mail (qualquer e-mail válido e qualquer código de 6 números entram). Em
+  produção quem protege o painel é o Cloudflare Access; em desenvolvimento, o backend pode
+  liberar o acesso com `DEV_AUTH_BYPASS_EMAIL`.
+
+Com a API, qualquer resposta `401` do painel (sessão vencida, encerrada ou inexistente) volta
+para o login com o aviso "Sua sessão terminou". O cookie só chega à API se o painel e a API
+estiverem no mesmo site (por exemplo, `admin.` e `api.` do mesmo domínio), e no modo `password`
+a API recusa requisições de qualquer origem que não seja `ADMIN_BASE_URL`.
 
 **E-mails** (pedido recebido, pagamento confirmado, em produção, enviado com rastreio, avisos
 ao ateliê) são enviados pelo backend, pelo Resend. Sem domínio verificado, o remetente de
