@@ -130,6 +130,12 @@ export function createFakeAdminGateway(overrides: Partial<AdminGateway>): AdminG
     createInstagramPost: notUsedInThisTest,
     updateInstagramSelection: notUsedInThisTest,
     deleteInstagramPost: notUsedInThisTest,
+    patchShippingSettings: notUsedInThisTest,
+    syncFallbackTable: notUsedInThisTest,
+    createShippingMethod: notUsedInThisTest,
+    updateShippingMethod: notUsedInThisTest,
+    toggleShippingMethod: notUsedInThisTest,
+    deleteShippingMethod: notUsedInThisTest,
     saveSettings: notUsedInThisTest,
     ...overrides,
   };

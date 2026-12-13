@@ -7,6 +7,14 @@ import type { Cents } from '../../domain/money';
 import type { Order } from '../../domain/orders';
 import type { RequestDecision } from '../../domain/orderWorkflow';
 import type { PriceAdjustment, PriceAdjustmentRecord } from '../../domain/priceAdjustment';
+import type {
+  AdminShippingConfig,
+  CustomShippingMethod,
+  CustomShippingMethodDraft,
+  ShippingSettingsPatch,
+  SyncFallbackShippingRequest,
+  SyncFallbackShippingResult,
+} from '../../domain/shippingConfig';
 import type { StoreSettings } from '../../domain/storeSettings';
 import type { Clock } from '../../shared/clock';
 import type { Result } from '../../shared/result';
@@ -94,6 +102,16 @@ export interface AdminGateway {
   }): Promise<InstagramPost>;
   updateInstagramSelection(visiblePostIds: readonly string[]): Promise<readonly InstagramPost[]>;
   deleteInstagramPost(postId: string): Promise<void>;
+
+  patchShippingSettings(patch: ShippingSettingsPatch): Promise<AdminShippingConfig>;
+  syncFallbackTable(
+    request: SyncFallbackShippingRequest,
+    signal?: AbortSignal,
+  ): Promise<SyncFallbackShippingResult>;
+  createShippingMethod(draft: CustomShippingMethodDraft): Promise<CustomShippingMethod>;
+  updateShippingMethod(methodId: string, draft: CustomShippingMethodDraft): Promise<CustomShippingMethod>;
+  toggleShippingMethod(methodId: string, enabled: boolean): Promise<CustomShippingMethod>;
+  deleteShippingMethod(methodId: string): Promise<void>;
 
   saveSettings(settings: StoreSettings): Promise<StoreSettings>;
 }

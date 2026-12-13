@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from 'react';
+import { DEFAULT_ADMIN_SHIPPING_CONFIG } from '../../domain/shippingConfig';
 import { DEFAULT_STORE_SETTINGS } from '../../domain/storeSettings';
 import { isAbortError, userErrorMessage } from '../../shared/errors';
 import { useBackgroundRefresh } from '../../ui/hooks/useBackgroundRefresh';
@@ -13,6 +14,7 @@ const EMPTY_ADMIN_DATA: AdminData = {
   orders: [],
   messages: [],
   instagramPosts: [],
+  shipping: DEFAULT_ADMIN_SHIPPING_CONFIG,
   settings: DEFAULT_STORE_SETTINGS,
 };
 

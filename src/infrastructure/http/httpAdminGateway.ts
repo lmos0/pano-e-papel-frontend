@@ -22,6 +22,14 @@ import {
   adminQuoteRequestsListDecoder,
   adminSettingsDecoder,
 } from './adminApiDecoders';
+import {
+  adminCustomShippingMethodDecoder,
+  adminShippingConfigDecoder,
+  adminSyncFallbackResponseDecoder,
+  buildCustomShippingMethodPayload,
+  buildShippingSettingsPatchBody,
+  buildSyncFallbackPayload,
+} from './adminShippingApi';
 import type { HttpClient } from './httpClient';
 import type { R2KeyRegistry } from './r2ImageUploader';
 
@@ -118,6 +126,7 @@ export function createHttpAdminGateway(http: HttpClient, registry: R2KeyRegistry
         activeMessages,
         archivedMessages,
         decodedPosts,
+        shipping,
         settings,
       ] = await Promise.all([
         http.requestJson('/admin/categories', adminCategoriesListDecoder, { signal }),
@@ -127,6 +136,7 @@ export function createHttpAdminGateway(http: HttpClient, registry: R2KeyRegistry
         http.requestJson('/admin/quote-requests?status=all', adminQuoteRequestsListDecoder, { signal }),
         http.requestJson('/admin/quote-requests?status=archived', adminQuoteRequestsListDecoder, { signal }),
         http.requestJson('/admin/instagram/posts', adminInstagramPostsListDecoder, { signal }),
+        http.requestJson('/admin/shipping', adminShippingConfigDecoder, { signal }),
         http.requestJson('/admin/settings', adminSettingsDecoder, { signal }),
       ]);
 
@@ -142,6 +152,7 @@ export function createHttpAdminGateway(http: HttpClient, registry: R2KeyRegistry
         orders,
         messages: [...activeMessages, ...archivedMessages],
         instagramPosts: decodedPosts.map((entry) => entry.post),
+        shipping,
         settings,
       };
     },
@@ -321,6 +332,56 @@ export function createHttpAdminGateway(http: HttpClient, registry: R2KeyRegistry
 
     deleteInstagramPost(postId) {
       return http.requestVoid(`/admin/instagram/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' });
+    },
+
+    patchShippingSettings(patch) {
+      return http.requestJson('/admin/shipping/settings', adminShippingConfigDecoder, {
+        method: 'PATCH',
+        body: buildShippingSettingsPatchBody(patch),
+      });
+    },
+
+    syncFallbackTable(request, signal) {
+      return http.requestJson('/admin/shipping/fallback/sync', adminSyncFallbackResponseDecoder, {
+        method: 'POST',
+        body: buildSyncFallbackPayload(request),
+        signal,
+      });
+    },
+
+    createShippingMethod(draft) {
+      return http.requestJson('/admin/shipping/methods', adminCustomShippingMethodDecoder, {
+        method: 'POST',
+        body: buildCustomShippingMethodPayload(draft),
+      });
+    },
+
+    updateShippingMethod(methodId, draft) {
+      return http.requestJson(
+        `/admin/shipping/methods/${encodeURIComponent(methodId)}`,
+        adminCustomShippingMethodDecoder,
+        {
+          method: 'PUT',
+          body: buildCustomShippingMethodPayload(draft),
+        },
+      );
+    },
+
+    toggleShippingMethod(methodId, enabled) {
+      return http.requestJson(
+        `/admin/shipping/methods/${encodeURIComponent(methodId)}`,
+        adminCustomShippingMethodDecoder,
+        {
+          method: 'PATCH',
+          body: { enabled },
+        },
+      );
+    },
+
+    deleteShippingMethod(methodId) {
+      return http.requestVoid(`/admin/shipping/methods/${encodeURIComponent(methodId)}`, {
+        method: 'DELETE',
+      });
     },
 
     saveSettings(settings) {
