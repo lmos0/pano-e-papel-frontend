@@ -75,7 +75,7 @@ src/features/store/       loja: vitrine, filtros, personalização, sacola
 src/features/customer/    área da cliente: página do pedido e "meus pedidos"
 src/features/adminLogin/  login do painel
 src/features/admin/       painel: visão geral, pedidos, produtos, categorias, instagram,
-                          mensagens, configurações
+                          mensagens, frete, configurações
 src/infrastructure/  http/: cliente da API, gateways da loja e do painel, upload de fotos (R2),
                      busca de endereço pelo CEP (ViaCEP); storage/: localStorage e
                      sessionStorage validados na leitura; leitura de fotos, logger,
