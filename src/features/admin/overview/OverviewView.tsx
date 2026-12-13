@@ -44,7 +44,7 @@ export function OverviewView({ data, now, findProduct, onOrderOpen, onMessageOpe
   return (
     <>
       <section className="ola">
-        <p className="mao">{greetingFor(now)}, ateliê ✿</p>
+        <p className="mao">{greetingFor(now)}, Carol ✿</p>
         <p className="ola-data">{formatWeekdayDate(now)}</p>
       </section>
 

@@ -9,6 +9,7 @@ import {
   type AdminProduct,
   type PackageSize,
 } from '../../domain/adminProduct';
+import { BRAZILIAN_UFS } from '../../domain/brazilianUf';
 import { MAX_LINE_QUANTITY, MIN_LINE_QUANTITY, type Cart, type CartLine } from '../../domain/cart';
 import { PRODUCT_BADGES, SLUG_PATTERN, toCategoryId, toProductId, type Category } from '../../domain/catalog';
 import { MAX_CATEGORY_NAME_LENGTH } from '../../domain/categories';
@@ -38,6 +39,24 @@ import {
   type PriceAdjustmentRecord,
   type PriceChange,
 } from '../../domain/priceAdjustment';
+import {
+  FALLBACK_REGION_KEYS,
+  MAX_CARRIER_DAYS,
+  MAX_CEP_RANGES_PER_METHOD,
+  MAX_CUSTOM_SHIPPING_METHODS,
+  MAX_FALLBACK_WEIGHT_STEP_GRAMS,
+  MAX_SHIPPING_DESCRIPTION_LENGTH,
+  MAX_SHIPPING_METHOD_NAME_LENGTH,
+  MIN_FALLBACK_CARRIER_DAYS,
+  MIN_FALLBACK_WEIGHT_STEP_GRAMS,
+  type AdminShippingConfig,
+  type CepRange,
+  type CustomShippingMethod,
+  type FallbackRegionRule,
+  type FallbackTableConfig,
+  type PickupAddress,
+  type PickupConfig,
+} from '../../domain/shippingConfig';
 import {
   MAX_OPEN_ORDERS_LIMIT,
   MAX_PAUSED_MESSAGE_LENGTH,
@@ -216,6 +235,71 @@ const priceAdjustmentRecord = objectOf<PriceAdjustmentRecord>((field) => ({
   changes: field('changes', listOf(priceChange)),
 }));
 
+const fallbackRegionRule = objectOf<FallbackRegionRule>((field) => ({
+  region: field('region', oneOf(FALLBACK_REGION_KEYS)),
+  label: field('label', nonEmptyText),
+  cepPrefixes: field('cepPrefixes', listOf(nonEmptyText)),
+  pacBaseCents: field('pacBaseCents', cents),
+  pacDays: field('pacDays', integerBetween(MIN_FALLBACK_CARRIER_DAYS, MAX_CARRIER_DAYS)),
+  sedexBaseCents: field('sedexBaseCents', cents),
+  sedexDays: field('sedexDays', integerBetween(MIN_FALLBACK_CARRIER_DAYS, MAX_CARRIER_DAYS)),
+}));
+
+const fallbackTable = objectOf<FallbackTableConfig>((field) => ({
+  weightStepGrams: field(
+    'weightStepGrams',
+    integerBetween(MIN_FALLBACK_WEIGHT_STEP_GRAMS, MAX_FALLBACK_WEIGHT_STEP_GRAMS),
+  ),
+  extraWeightStepCents: field('extraWeightStepCents', cents),
+  regions: field('regions', listOf(fallbackRegionRule, FALLBACK_REGION_KEYS.length)),
+}));
+
+const pickupAddress = objectOf<PickupAddress>((field) => ({
+  cep: field('cep', nonEmptyText),
+  street: field('street', nonEmptyText),
+  number: field('number', nonEmptyText),
+  complement: field('complement', nullable(anyText)),
+  district: field('district', nonEmptyText),
+  city: field('city', nonEmptyText),
+  uf: field('uf', oneOf(BRAZILIAN_UFS)),
+}));
+
+const pickupConfig = objectOf<PickupConfig>((field) => ({
+  enabled: field('enabled', trueOrFalse),
+  name: field('name', textUpTo(MAX_SHIPPING_METHOD_NAME_LENGTH)),
+  priceCents: field('priceCents', cents),
+  carrierDays: field('carrierDays', integerBetween(0, MAX_CARRIER_DAYS)),
+  instructions: field('instructions', nullable(textUpTo(MAX_SHIPPING_DESCRIPTION_LENGTH))),
+  address: field('address', nullable(pickupAddress)),
+}));
+
+const cepRange = objectOf<CepRange>((field) => ({
+  start: field('start', nonEmptyText),
+  end: field('end', nonEmptyText),
+}));
+
+const customShippingMethod = objectOf<CustomShippingMethod>((field) => ({
+  id: field('id', nonEmptyText),
+  name: field('name', textUpTo(MAX_SHIPPING_METHOD_NAME_LENGTH)),
+  description: field('description', nullable(textUpTo(MAX_SHIPPING_DESCRIPTION_LENGTH))),
+  priceCents: field('priceCents', cents),
+  carrierDays: field('carrierDays', integerBetween(0, MAX_CARRIER_DAYS)),
+  cepRanges: field('cepRanges', listOf(cepRange, MAX_CEP_RANGES_PER_METHOD)),
+  enabled: field('enabled', trueOrFalse),
+  position: field('position', integerBetween(0, Number.MAX_SAFE_INTEGER)),
+  createdAt: field('createdAt', isoDate),
+  updatedAt: field('updatedAt', isoDate),
+}));
+
+const adminShippingConfig = objectOf<AdminShippingConfig>((field) => ({
+  melhorEnvioEnabled: field('melhorEnvioEnabled', trueOrFalse),
+  melhorEnvioConfigured: field('melhorEnvioConfigured', trueOrFalse),
+  fallbackTable: field('fallbackTable', fallbackTable),
+  pickup: field('pickup', pickupConfig),
+  customMethods: field('customMethods', listOf(customShippingMethod, MAX_CUSTOM_SHIPPING_METHODS)),
+  updatedAt: field('updatedAt', isoDate),
+}));
+
 const storeSettings = objectOf<StoreSettings>((field) => ({
   openOrdersLimit: field(
     'openOrdersLimit',
@@ -232,5 +316,6 @@ export const adminDataDecoder = objectOf<AdminData>((field) => ({
   orders: field('orders', listOf(order)),
   messages: field('messages', listOf(message)),
   instagramPosts: field('instagramPosts', listOf(instagramPost)),
+  shipping: field('shipping', adminShippingConfig),
   settings: field('settings', storeSettings),
 }));

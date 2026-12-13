@@ -89,7 +89,7 @@ export function OrderDrawerContent({
           type="button"
           className="btn btn-claro"
           onClick={() => {
-            onNotice('Protótipo: abriria a versão para impressão do pedido.');
+            onNotice('A impressão do pedido ainda não está disponível.');
           }}
         >
           <Icon name="print" /> Imprimir

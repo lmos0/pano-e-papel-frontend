@@ -40,6 +40,14 @@ const ICON_PATHS = {
       <path d="M8 5 4 9l4 4" />
     </>
   ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m10.8 12.2 8.7-8.7" />
+      <path d="m16.5 6.5 2.5 2.5" />
+      <path d="m14 9 2 2" />
+    </>
+  ),
   signOut: (
     <>
       <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />

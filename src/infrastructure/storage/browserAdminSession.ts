@@ -3,8 +3,8 @@ import type { AdminSession } from '../../features/admin/ports';
 import type { SessionStarter } from '../../features/adminLogin/ports';
 import type { KeyValueStore } from './browserStorage';
 
-// Prototype only: there is no real authentication yet. The backend will replace this
-// with an HttpOnly session cookie, and permissions will be enforced on the server.
+// Demo mode only (no API): there is no real authentication. With the API, the session is the
+// backend's HttpOnly cookie (httpAdminAuth.ts) and permissions are enforced on the server.
 const SESSION_STORAGE_KEY = 'pp-admin-sessao';
 
 export function createBrowserAdminSession(store: KeyValueStore): AdminSession & SessionStarter {
@@ -18,6 +18,7 @@ export function createBrowserAdminSession(store: KeyValueStore): AdminSession & 
     },
     signOut() {
       store.remove(SESSION_STORAGE_KEY);
+      return Promise.resolve();
     },
   };
 }

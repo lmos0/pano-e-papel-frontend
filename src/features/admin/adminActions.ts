@@ -6,6 +6,11 @@ import type { InquiryMessage, MessageStatus } from '../../domain/messages';
 import type { Cents } from '../../domain/money';
 import type { Order, OrderItem } from '../../domain/orders';
 import type { PriceAdjustmentRecord } from '../../domain/priceAdjustment';
+import type {
+  AdminShippingConfig,
+  CustomShippingMethod,
+  ShippingSettingsPatch,
+} from '../../domain/shippingConfig';
 import type { StoreSettings } from '../../domain/storeSettings';
 import type { AdminData } from './adminData';
 
@@ -88,6 +93,21 @@ export type MessageAction =
       readonly notes: string;
     };
 
+export type ShippingAction =
+  | { readonly scope: 'shipping'; readonly type: 'shippingReplaced'; readonly shipping: AdminShippingConfig }
+  | {
+      readonly scope: 'shipping';
+      readonly type: 'shippingSettingsPatched';
+      readonly patch: ShippingSettingsPatch;
+      readonly updatedAt: string;
+    }
+  | {
+      readonly scope: 'shipping';
+      readonly type: 'shippingMethodSaved';
+      readonly method: CustomShippingMethod;
+    }
+  | { readonly scope: 'shipping'; readonly type: 'shippingMethodRemoved'; readonly methodId: string };
+
 export interface SettingsAction {
   readonly scope: 'settings';
   readonly type: 'settingsSaved';
@@ -106,5 +126,6 @@ export type AdminAction =
   | OrderAction
   | InstagramAction
   | MessageAction
+  | ShippingAction
   | SettingsAction
   | ResetAction;

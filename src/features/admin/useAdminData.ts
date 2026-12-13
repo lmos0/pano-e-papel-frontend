@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from 'react';
+import { DEFAULT_ADMIN_SHIPPING_CONFIG } from '../../domain/shippingConfig';
 import { DEFAULT_STORE_SETTINGS } from '../../domain/storeSettings';
 import { isAbortError, userErrorMessage } from '../../shared/errors';
 import { useBackgroundRefresh } from '../../ui/hooks/useBackgroundRefresh';
@@ -13,6 +14,7 @@ const EMPTY_ADMIN_DATA: AdminData = {
   orders: [],
   messages: [],
   instagramPosts: [],
+  shipping: DEFAULT_ADMIN_SHIPPING_CONFIG,
   settings: DEFAULT_STORE_SETTINGS,
 };
 
@@ -28,7 +30,8 @@ export interface AdminDataController {
   readonly reload: () => void;
 }
 
-const LOAD_ERROR_FALLBACK = 'Não foi possível carregar os dados do painel. Confira se a API está rodando.';
+const LOAD_ERROR_FALLBACK =
+  'Não foi possível carregar os dados do painel agora. Tente novamente em instantes.';
 /** Picks up what changes on the server by itself, such as an order paid while the panel is open. */
 export const BACKGROUND_REFRESH_INTERVAL_MS = 60_000;
 

@@ -1,5 +1,6 @@
 import { toAdminProduct } from '../../domain/adminProduct';
 import type { Catalog } from '../../domain/catalog';
+import { DEFAULT_ADMIN_SHIPPING_CONFIG } from '../../domain/shippingConfig';
 import { DEFAULT_STORE_SETTINGS } from '../../domain/storeSettings';
 import type { AdminData } from '../../features/admin/adminData';
 import type { AdminRepository } from '../../features/admin/ports';
@@ -16,7 +17,7 @@ import { decode } from './decoders';
 import { adminDataDecoder } from './storedDataDecoders';
 
 // Bumped whenever the shape changes, so older prototype data starts over from the samples.
-const ADMIN_STORAGE_KEY = 'pp-admin-v3';
+const ADMIN_STORAGE_KEY = 'pp-admin-v4';
 
 export function createSampleAdminData(catalog: Catalog): AdminData {
   return {
@@ -26,6 +27,7 @@ export function createSampleAdminData(catalog: Catalog): AdminData {
     orders: SAMPLE_ORDERS,
     messages: SAMPLE_MESSAGES,
     instagramPosts: SAMPLE_INSTAGRAM_POSTS,
+    shipping: DEFAULT_ADMIN_SHIPPING_CONFIG,
     settings: DEFAULT_STORE_SETTINGS,
   };
 }

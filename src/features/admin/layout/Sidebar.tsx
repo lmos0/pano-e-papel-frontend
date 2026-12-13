@@ -9,6 +9,7 @@ const NAV_ICONS = {
   categories: 'folder',
   instagram: 'camera',
   messages: 'letter',
+  shipping: 'truck',
   settings: 'gear',
 } as const satisfies Record<AdminView, IconName>;
 
@@ -17,11 +18,12 @@ interface SidebarProps {
   readonly badges: Readonly<Partial<Record<AdminView, number>>>;
   readonly userEmail: string;
   readonly storeUrl: string;
-  readonly loginUrl: string;
   readonly isRemoteMode?: boolean;
   readonly onNavigate: () => void;
   readonly onRestoreRequest: () => void;
   readonly onSignOut: () => void;
+  /** Absent when the backend does not log in by password, so there is no password to change. */
+  readonly onChangePasswordRequest?: (() => void) | undefined;
 }
 
 const DEFAULT_USER_EMAIL = 'admin@panoepapel.com.br';
@@ -31,11 +33,11 @@ export function Sidebar({
   badges,
   userEmail,
   storeUrl,
-  loginUrl,
   isRemoteMode = false,
   onNavigate,
   onRestoreRequest,
   onSignOut,
+  onChangePasswordRequest,
 }: SidebarProps) {
   return (
     <aside className="lateral" id="lateral" aria-label="Menu do painel">
@@ -77,6 +79,14 @@ export function Sidebar({
           </span>
           {isRemoteMode ? 'Atualizar dados' : 'Restaurar dados de exemplo'}
         </button>
+        {onChangePasswordRequest !== undefined && (
+          <button type="button" className="lateral-link" onClick={onChangePasswordRequest}>
+            <span className="ico">
+              <Icon name="key" />
+            </span>
+            Alterar senha
+          </button>
+        )}
         <div className="usuaria">
           <span className="avatar" aria-hidden="true">
             PP
@@ -85,11 +95,11 @@ export function Sidebar({
             <strong>Ateliê</strong>
             <small>{userEmail === '' ? DEFAULT_USER_EMAIL : userEmail}</small>
           </span>
-          <a className="sair" href={loginUrl} aria-label="Sair" onClick={onSignOut}>
+          <button type="button" className="sair" aria-label="Sair" onClick={onSignOut}>
             <span className="ico">
               <Icon name="signOut" />
             </span>
-          </a>
+          </button>
         </div>
       </div>
     </aside>

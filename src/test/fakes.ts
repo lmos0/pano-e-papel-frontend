@@ -95,12 +95,12 @@ export function createAdminServices(
 ): AdminServices {
   return {
     repository,
-    session: { currentEmail: () => 'atelie@exemplo.com.br', signOut: () => undefined },
+    session: { currentEmail: () => 'atelie@exemplo.com.br', signOut: () => Promise.resolve() },
     imageReader,
     idGenerator: { uniqueSuffix: () => 'abc123' },
     clock: fixedClock,
     storeUrl: '../index.html',
-    loginUrl: 'index.html',
+    goToLogin: () => undefined,
   };
 }
 
@@ -130,6 +130,12 @@ export function createFakeAdminGateway(overrides: Partial<AdminGateway>): AdminG
     createInstagramPost: notUsedInThisTest,
     updateInstagramSelection: notUsedInThisTest,
     deleteInstagramPost: notUsedInThisTest,
+    patchShippingSettings: notUsedInThisTest,
+    syncFallbackTable: notUsedInThisTest,
+    createShippingMethod: notUsedInThisTest,
+    updateShippingMethod: notUsedInThisTest,
+    toggleShippingMethod: notUsedInThisTest,
+    deleteShippingMethod: notUsedInThisTest,
     saveSettings: notUsedInThisTest,
     ...overrides,
   };

@@ -2,7 +2,7 @@ import { CATALOG } from '../seed/catalogSeed';
 import { createKeyValueStore } from './browserStorage';
 import { createLocalAdminRepository, createSampleAdminData } from './localAdminRepository';
 
-const ADMIN_STORAGE_KEY = 'pp-admin-v3';
+const ADMIN_STORAGE_KEY = 'pp-admin-v4';
 
 function createRepository() {
   return createLocalAdminRepository(
@@ -49,6 +49,23 @@ describe('local admin repository', () => {
     const tampered = {
       ...sample,
       instagramPosts: [{ ...firstPost, url: 'javascript:alert(1)' }, ...otherPosts],
+    };
+    window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(tampered));
+
+    expect(createRepository().load()).toEqual(sample);
+  });
+
+  it('falls back to sample data when stored shipping configuration has an invalid region', () => {
+    const sample = createSampleAdminData(CATALOG);
+    const tampered = {
+      ...sample,
+      shipping: {
+        ...sample.shipping,
+        fallbackTable: {
+          ...sample.shipping.fallbackTable,
+          regions: [{ ...sample.shipping.fallbackTable.regions[0], region: 'exterior' }],
+        },
+      },
     };
     window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(tampered));
 

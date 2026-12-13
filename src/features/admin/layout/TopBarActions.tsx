@@ -9,6 +9,7 @@ interface TopBarActionsProps {
   readonly onPriceHistory: () => void;
   readonly onNewProduct: () => void;
   readonly onNewInstagramPost: () => void;
+  readonly onNewShippingMethod: () => void;
 }
 
 export function TopBarActions({
@@ -19,6 +20,7 @@ export function TopBarActions({
   onPriceHistory,
   onNewProduct,
   onNewInstagramPost,
+  onNewShippingMethod,
 }: TopBarActionsProps) {
   if (view === 'overview') {
     return (
@@ -53,6 +55,13 @@ export function TopBarActions({
     return (
       <button type="button" className="btn btn-primario" onClick={onNewInstagramPost}>
         <Icon name="plus" /> Adicionar post
+      </button>
+    );
+  }
+  if (view === 'shipping') {
+    return (
+      <button type="button" className="btn btn-primario" onClick={onNewShippingMethod}>
+        <Icon name="plus" /> Nova modalidade
       </button>
     );
   }
