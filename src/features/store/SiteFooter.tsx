@@ -1,6 +1,6 @@
 import type { Category, CategoryId } from '../../domain/catalog';
 import { Logo } from '../../ui/Logo';
-import { INSTAGRAM_PROFILE_URL } from './storeCopy';
+import { INSTAGRAM_PROFILE_URL, WHATSAPP_DISPLAY_NUMBER, WHATSAPP_URL } from './storeCopy';
 
 interface SiteFooterProps {
   readonly categories: readonly Category[];
@@ -43,7 +43,9 @@ export function SiteFooter({ categories, year, onCategorySelect }: SiteFooterPro
           <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer">
             Instagram
           </a>
-          <a href="#contato">WhatsApp</a>
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+            WhatsApp: {WHATSAPP_DISPLAY_NUMBER}
+          </a>
           <a href="mailto:contato@panoepapel.com.br">contato@panoepapel.com.br</a>
         </div>
       </div>

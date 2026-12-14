@@ -166,4 +166,14 @@ describe('store page', () => {
     });
     container.remove();
   });
+
+  it('links the footer WhatsApp contact to the studio number', () => {
+    renderStore();
+
+    const footer = screen.getByRole('contentinfo');
+    const whatsAppLink = within(footer).getByRole('link', { name: 'WhatsApp: (34) 99945-9555' });
+    expect(whatsAppLink).toHaveAttribute('href', 'https://wa.me/5534999459555');
+    expect(whatsAppLink).toHaveAttribute('target', '_blank');
+    expect(whatsAppLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
 });

@@ -16,4 +16,6 @@ export const STORE_COPY = {
 } as const;
 
 export const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ateliepanoepapel/';
+export const WHATSAPP_DISPLAY_NUMBER = '(34) 99945-9555';
+export const WHATSAPP_URL = 'https://wa.me/5534999459555';
 export const TOAST_DURATION_MS = 3200;
